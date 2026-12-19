@@ -6,6 +6,23 @@
   <title>이랑협동조합 | 세대를 잇고, 배움을 나누며, 함께 성장하는 공동체</title>
   <meta name="description" content="시니어 문화·여가·디지털 교육 전문, 신중년 인생 2막 설계 및 창직·창업, 부설 인터넷신문 '이랑뉴스'와 IT 마케팅 솔루션을 함께하는 다중이해관계자 협동조합입니다.">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* 데스크톱 헤더: 출결·시간관리 메뉴가 추가되어도 내비게이션이 한 줄로 유지되도록 간격을 조정 */
+    @media (min-width: 1240px) {
+      .brand-sub { white-space: nowrap; }
+      .nav-links { gap: 12px; }
+      .desktop-nav { gap: 16px; }
+      .nav-link { white-space: nowrap; }
+      .btn-cta { white-space: nowrap; }
+    }
+    @media (min-width: 769px) and (max-width: 1239px) {
+      .nav-links { gap: 14px; }
+      .nav-link { font-size: 0.86rem; }
+      .desktop-nav { gap: 14px; }
+      .btn-cta { padding: 8px 14px; font-size: 0.84rem; white-space: nowrap; }
+      .btn-cta svg { flex-shrink: 0; }
+    }
+  </style>
 </head>
 <body>
 
