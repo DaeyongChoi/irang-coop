@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<meta name="description" content="이랑협동조합 조합원의 출결과 시간투자를 함께 기록하는 페이지">
+<title>이랑협동조합 출결·시간투자</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
+    --text:#111214; --quiet:#6B7078; --faint:#9AA0A8;
+    --key:#000000; --on-key:#FFFFFF;
+    --green:#067647; --red:#B42318; --amber:#B54708;
+    --danger:#D92D20; --on-danger:#FFFFFF;
+    --line: rgb(17 18 20 / .08);
+    --hero-quiet: rgb(255 255 255 / .76);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#101114; --card:#1B1D22; --fill: rgb(255 255 255 / .07);
+      --text:#F4F5F7; --quiet:#B6BAC4; --faint:#7E8490;
+      --key:#F4F5F7; --on-key:#111214;
+      --green:#75E0A7; --red:#FF867C; --amber:#FEC84B;
+      --danger:#F97066; --on-danger:#111214;
+      --line: rgb(255 255 255 / .1);
+      color-scheme: dark;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    background:var(--ground);
+    color:var(--text);
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  button{ font:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer; touch-action: manipulation; }
+  :focus-visible{ outline:2px solid var(--key); outline-offset:2px; }
+  .icon{ width:20px; height:20px; flex:none; display:inline-block; vertical-align:middle; }
+
+  .page{ max-width:1040px; margin:0 auto; padding:0 16px; min-width:0; }
+
+  /* ---- head ---- */
+  .crumb{
+    display:inline-flex; align-items:center; gap:4px;
+    margin-top:16px; padding:4px 2px;
+    font-size:13px; font-weight:600; color:var(--quiet); text-decoration:none;
+  }
+  .crumb:hover{ color:var(--text); }
+  .crumb .icon{ width:16px; height:16px; }
+  .head h1{
+    margin:2px 0 0; padding:0 2px;
+    font-size:21px; font-weight:800; line-height:1.3; letter-spacing:-.02em;
+    text-wrap:balance;
+  }
+  .head-sub{ margin:6px 2px 0; font-size:13px; font-weight:500; color:var(--quiet); line-height:1.55; }
+
+  /* ---- hero: gradient card carrying the team figure ---- */
+  .hero{
+    position:relative; isolation:isolate;
+    margin-top:14px; padding:20px;
+    border-radius:20px; overflow:hidden;
+    background:
+      radial-gradient(560px 300px at 92% -20%, rgba(124,108,255,.55), transparent 65%),
+      radial-gradient(420px 280px at -8% 115%, rgba(16,185,129,.36), transparent 62%),
+      linear-gradient(135deg, #0F1420 0%, #1A2233 52%, #2B2150 100%);
+    color:#FFFFFF;
+  }
+  .hero::before{
+    content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.85), transparent 78%);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.85), transparent 78%);
+  }
+  .hero-top{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
+  .hero-label{ font-size:13px; font-weight:600; color:var(--hero-quiet); }
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; max-width:100%;
+    min-height:28px; padding:4px 10px; border-radius:999px;
+    background: rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.22);
+    color:#FFFFFF; font-size:11.5px; font-weight:600; line-height:1.35; text-align:left;
+  }
+  .pill .dot{ width:7px; height:7px; border-radius:50%; background:#B6BAC4; flex:none; }
+  .pill.live .dot{ background:#4ADE80; box-shadow:0 0 0 3px rgba(74,222,128,.22); }
+  .pill.error .dot{ background:#F97066; box-shadow:0 0 0 3px rgba(249,112,102,.22); }
+  .hero-big{
+    margin-top:6px; font-size:40px; font-weight:800; line-height:1.1; letter-spacing:-.02em;
+  }
+  .hero-unit{ margin-left:4px; font-size:18px; font-weight:600; color:var(--hero-quiet); letter-spacing:0; }
+  .hero-sub{ margin-top:8px; font-size:13px; font-weight:500; color:var(--hero-quiet); line-height:1.5; }
+  .hero-sub b{ font-weight:700; color:#FFFFFF; }
+
+  /* ---- member chips ---- */
+  .chips-wrap{ margin:12px -16px 0; }
+  .chips{
+    display:flex; gap:8px; overflow-x:auto; min-width:0;
+    padding:2px 16px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; flex:none;
+    min-height:44px; padding:0 14px; border-radius:999px;
+    background:var(--card); color:var(--text);
+    font-size:14px; font-weight:600; white-space:nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active{ transform:scale(.97); }
+  .chip.on{ background:var(--key); color:var(--on-key); }
+  .chip-h{ font-size:13px; font-weight:600; color:var(--quiet); }
+  .chip.on .chip-h{ color:var(--on-key); opacity:.78; }
+  .chip.zero .chip-h{ color:var(--faint); }
+  .chip.zero.on .chip-h{ opacity:.72; }
+
+  .card{ background:var(--card); border-radius:20px; padding:16px; min-width:0; }
+
+  /* ---- config panel ---- */
+  .card.cfg{ margin-top:12px; padding:0; }
+  .cfg > summary{
+    list-style:none; cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    min-height:52px; padding:0 16px;
+    font-size:14px; font-weight:700; color:var(--text);
+  }
+  .cfg > summary::-webkit-details-marker{ display:none; }
+  .cfg > summary .cfg-ic{ color:var(--quiet); width:18px; height:18px; }
+  .cfg-badge{
+    font-size:11.5px; font-weight:600; color:var(--quiet);
+    background:var(--fill); border-radius:999px; padding:3px 9px; white-space:nowrap;
+  }
+  .cfg-badge.live{ color:var(--green); }
+  .cfg-chev{ margin-left:auto; color:var(--quiet); width:18px; height:18px; transition: transform 160ms ease; }
+  .cfg[open] > summary .cfg-chev{ transform: rotate(180deg); }
+  .cfg-body{ padding:4px 16px 16px; border-top:1px solid var(--line); }
+  .cfg-help{ margin:12px 0 0; font-size:13px; line-height:1.6; color:var(--quiet); }
+  .cfg-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .btn-a{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:0 16px; border-radius:12px;
+    background:var(--key); color:var(--on-key);
+    font-size:14px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .btn-a:active{ transform:scale(.97); }
+  .btn-a:disabled{ opacity:.5; cursor:default; }
+  .btn-b{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:0 16px; border-radius:12px;
+    background:var(--fill); color:var(--text);
+    font-size:14px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .btn-b:active{ transform:scale(.97); }
+  .btn-b:disabled{ opacity:.5; cursor:default; }
+  .cfg-steps{ margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+  .cfg-steps > summary{
+    cursor:pointer; list-style:none;
+    display:flex; align-items:center; gap:6px;
+    font-size:13px; font-weight:700; color:var(--quiet);
+  }
+  .cfg-steps > summary::-webkit-details-marker{ display:none; }
+  .cfg-steps > summary .icon{ width:16px; height:16px; transition: transform 160ms ease; }
+  .cfg-steps[open] > summary .icon{ transform: rotate(180deg); }
+  .cfg-steps ol{ margin:10px 0 0; padding-left:20px; font-size:13px; line-height:1.65; color:var(--quiet); }
+  .cfg-steps li + li{ margin-top:4px; }
+  .cfg-steps b{ color:var(--text); font-weight:700; }
+  .cfg-steps code{
+    font-size:12px; background:var(--fill); padding:1px 5px; border-radius:6px;
+    overflow-wrap:anywhere;
+  }
+  .cfg-steps a{ color:var(--text); font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+
+  .cols{ display:grid; gap:12px; margin-top:12px; min-width:0; }
+  .rec-col{ display:grid; gap:12px; min-width:0; }
+
+  /* ---- form ---- */
+  .card h2{ margin:0 0 14px; font-size:16px; font-weight:700; letter-spacing:-.01em; }
+  .field{ display:block; margin-top:12px; }
+  .lab{ display:block; font-size:13px; font-weight:600; color:var(--quiet); margin-bottom:6px; }
+  .opt{ font-weight:500; color:var(--faint); }
+  .control{
+    display:block; width:100%; min-width:0; min-height:48px;
+    padding:0 14px; border:none; border-radius:12px;
+    background:var(--fill); color:var(--text);
+    font:inherit; font-size:15px; font-weight:500;
+    appearance:none; -webkit-appearance:none;
+  }
+  .control::placeholder{ color:var(--faint); }
+  .control:focus{ outline:none; box-shadow:0 0 0 2px var(--key); }
+  input[type="datetime-local"].control{ padding-right:10px; }
+  .sel-wrap{ position:relative; display:block; }
+  .sel-wrap select.control{ padding-right:40px; }
+  .sel-chev{ position:absolute; right:12px; top:50%; margin-top:-10px; color:var(--quiet); pointer-events:none; }
+
+  .quick-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:14px; }
+  .quick-head .lab{ margin:0; }
+  .quick-hint{ font-size:12px; color:var(--faint); white-space:nowrap; }
+  .quick{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .qbtn{
+    display:inline-flex; flex-direction:column; align-items:flex-start; justify-content:center;
+    min-height:48px; padding:6px 12px; border-radius:12px;
+    background:var(--fill); color:var(--text);
+    font-size:13.5px; font-weight:700; line-height:1.25; text-align:left;
+    transition: transform 120ms ease-out;
+  }
+  .qbtn small{ display:block; font-size:11px; font-weight:500; color:var(--quiet); }
+  .qbtn:active{ transform:scale(.97); }
+  .qbtn.on{ background:var(--key); color:var(--on-key); }
+  .qbtn.on small{ color:var(--on-key); opacity:.75; }
+
+  .btn-main{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:52px; margin-top:16px; padding:0 16px;
+    border-radius:12px; background:var(--key); color:var(--on-key);
+    font-size:16px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .btn-main:active{ transform:scale(.985); }
+  .btn-main:disabled{ opacity:.55; cursor:default; }
+  .btn-form{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:48px; margin-top:10px; padding:0 16px;
+    border-radius:12px; background:var(--fill); color:var(--text); text-decoration:none;
+    font-size:14.5px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .btn-form:active{ transform:scale(.985); }
+  .btn-form[hidden]{ display:none; }
+  .status{ margin:10px 0 0; font-size:13px; font-weight:600; line-height:1.45; }
+  .status.ok{ color:var(--green); }
+  .status.err{ color:var(--red); }
+  .status:empty{ display:none; }
+
+  /* ---- records ---- */
+  .rec-head{ display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap; }
+  .rec-head h2{ margin:0; font-size:16px; font-weight:700; letter-spacing:-.01em; }
+  .rec-count{ font-size:13px; font-weight:600; color:var(--quiet); }
+  .rec-refresh{
+    margin-left:auto;
+    display:inline-flex; align-items:center; gap:5px;
+    min-height:36px; padding:0 12px; border-radius:999px;
+    background:var(--fill); color:var(--text);
+    font-size:12.5px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .rec-refresh:active{ transform:scale(.97); }
+  .rec-refresh .icon{ width:15px; height:15px; }
+  .rec-refresh:disabled{ opacity:.55; }
+  .rec-refresh[hidden]{ display:none; }
+  .sync-line{ margin:0 0 6px; font-size:12.5px; line-height:1.5; color:var(--quiet); }
+  .sync-line:empty{ display:none; }
+  .sync-line.err{ color:var(--red); }
+
+  .list{ list-style:none; margin:0; padding:0; }
+  .row{
+    display:grid; grid-template-columns:20px minmax(0,1fr) auto;
+    column-gap:8px; align-items:center;
+    padding:12px 0;
+  }
+  .row:first-child{ padding-top:4px; }
+  .row:last-child{ padding-bottom:4px; }
+  .num{ font-size:13px; font-weight:600; color:var(--faint); text-align:right; }
+  .main{ min-width:0; }
+  .content{ font-size:15px; font-weight:700; line-height:1.35; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .meta{ margin-top:2px; font-size:13px; color:var(--quiet); line-height:1.4; }
+  .note{ margin-top:2px; font-size:13px; color:var(--quiet); line-height:1.45; overflow-wrap:anywhere; }
+  .right{ display:flex; align-items:center; gap:6px; }
+  .dur{
+    display:inline-flex; align-items:center; min-height:28px; padding:0 10px;
+    border-radius:999px; background:var(--fill);
+    font-size:12.5px; font-weight:700; white-space:nowrap;
+  }
+  .del{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:44px; height:44px; border-radius:12px;
+    background:var(--fill); color:var(--quiet);
+    transition: transform 120ms ease-out;
+  }
+  .del:active{ transform:scale(.94); }
+  .confirm-bar{
+    grid-column:2 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    margin-top:2px;
+  }
+  .confirm-msg{ margin-right:auto; font-size:13px; color:var(--quiet); line-height:1.45; }
+  .mini{
+    min-height:44px; padding:0 16px; border-radius:12px;
+    background:var(--fill); color:var(--text);
+    font-size:14px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .mini:active{ transform:scale(.97); }
+  .mini:disabled{ opacity:.55; cursor:default; }
+  .mini.danger{ background:var(--danger); color:var(--on-danger); }
+  .empty{ padding:12px 0 8px; font-size:14px; color:var(--quiet); line-height:1.55; }
+
+  /* ---- export ---- */
+  .btn-sub{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:52px; padding:0 16px; border-radius:12px;
+    background:var(--card); color:var(--text); text-decoration:none;
+    font-size:15px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .btn-sub:active{ transform:scale(.985); }
+  .foot-note{ margin:8px 4px 0; font-size:12px; color:var(--quiet); line-height:1.55; }
+
+  .page-foot{
+    margin:22px auto 0; padding:0 8px;
+    font-size:12px; color:var(--faint); line-height:1.6; text-align:center;
+  }
+  .noscript{ margin:12px 0; padding:12px 14px; border-radius:12px; background:var(--card); font-size:14px; }
+
+  /* ---- wide ---- */
+  @media (min-width: 780px){
+    .page{ padding:0 24px; }
+    .crumb{ margin-top:22px; }
+    .head h1{ font-size:24px; }
+    .hero{ padding:24px 28px; }
+    .hero-big{ font-size:46px; }
+    .chips-wrap{ margin:14px 0 0; }
+    .chips{ flex-wrap:wrap; overflow:visible; padding:0; }
+    .cols{ grid-template-columns:minmax(320px, 400px) minmax(0, 1fr); gap:16px; align-items:start; }
+    .card{ padding:18px; }
+    .cfg > summary{ padding:0 18px; }
+    .cfg-body{ padding:4px 18px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <a class="crumb" href="../">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>이랑협동조합</span>
+    </a>
+    <h1>이랑협동조합 출결·시간투자</h1>
+    <p class="head-sub">모임과 활동에 쓴 시간을 조합원이 함께 기록합니다.</p>
+  </header>
+
+  <section class="hero" aria-label="팀 전체 현황">
+    <div class="hero-top">
+      <div class="hero-label">팀 전체 투자시간</div>
+      <span class="pill" id="mode-pill"><span class="dot"></span><span id="pill-text">이 브라우저 저장 모드 · 공유 시트 연동 가능</span></span>
+    </div>
+    <div class="hero-big"><span id="total-hours">0</span><span class="hero-unit">시간</span></div>
+    <div class="hero-sub">참여 <b id="total-count">0</b>회 · <b id="total-members">7</b>명 중 <b id="active-members">0</b>명 기록</div>
+  </section>
+
+  <div class="chips-wrap">
+    <div class="chips" id="chips" role="group" aria-label="조합원별 기록 보기"></div>
+  </div>
+
+  <details class="card cfg" id="cfg">
+    <summary>
+      <svg class="icon cfg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>공유 시트 연동 설정</span>
+      <span class="cfg-badge" id="cfg-badge">미설정</span>
+      <svg class="icon cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="cfg-body">
+      <p class="cfg-help">Google Sheets와 연결하면 조합원 7명이 <b>같은 목록</b>을 보고 함께 추가·삭제할 수 있어요. 연결하지 않아도 기록은 이 브라우저에 저장되고, 구글 폼으로 제출됩니다.</p>
+      <label class="field" style="margin-top:12px">
+        <span class="lab">Apps Script 웹 앱 URL</span>
+        <input id="api-input" class="control" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      </label>
+      <div class="cfg-actions">
+        <button type="button" class="btn-a" id="cfg-save">저장하고 연결</button>
+        <button type="button" class="btn-b" id="cfg-test">연결 확인</button>
+        <button type="button" class="btn-b" id="cfg-clear">연동 해제</button>
+      </div>
+      <p class="status" id="cfg-status" role="status" aria-live="polite"></p>
+      <details class="cfg-steps">
+        <summary>
+          <span>Google Sheets 연동 준비 방법</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <ol>
+          <li>Google 스프레드시트를 새로 만듭니다. 스크립트가 <code>출결 및 시간투자</code> 시트를 자동으로 준비해요.</li>
+          <li>시트 메뉴에서 <b>확장 프로그램 → Apps Script</b>를 열고, 이 저장소의 <a href="https://github.com/DaeyongChoi/irang-coop/blob/main/attendance/apps-script/Code.gs" target="_blank" rel="noopener">attendance/apps-script/Code.gs</a> 내용을 전부 붙여넣고 저장합니다.</li>
+          <li><b>배포 → 새 배포 → 웹 앱</b>을 고르고, 실행 계정은 본인, <b>액세스 권한은 "모든 사용자"</b>로 배포한 뒤 권한을 승인합니다.</li>
+          <li>나온 웹 앱 URL(<code>.../exec</code>)을 복사해 위에 붙여넣고 <b>저장하고 연결</b>을 누릅니다.</li>
+          <li>다른 조합원에게는 같은 URL을 넣어 달라고 하거나, <code>?api=웹앱URL</code>을 붙인 링크를 보내 주세요.</li>
+        </ol>
+      </details>
+    </div>
+  </details>
+
+  <div class="cols">
+    <section class="card form" aria-labelledby="form-title">
+      <h2 id="form-title">출결 기록 추가</h2>
+      <form id="entry-form" novalidate autocomplete="off">
+        <label class="field" style="margin-top:0">
+          <span class="lab">이름</span>
+          <span class="sel-wrap">
+            <select id="f-name" class="control" name="name">
+              <option value="최대용" selected>최대용</option>
+              <option value="최준배">최준배</option>
+              <option value="진선임">진선임</option>
+              <option value="권영래">권영래</option>
+              <option value="예수임">예수임</option>
+              <option value="송현모">송현모</option>
+              <option value="조유란">조유란</option>
+            </select>
+            <svg class="icon sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </label>
+
+        <div class="quick-head">
+          <span class="lab" id="quick-label">모임 빠른 입력</span>
+          <span class="quick-hint">탭하면 내용·시간이 채워져요</span>
+        </div>
+        <div class="quick" id="quick" role="group" aria-labelledby="quick-label"></div>
+
+        <label class="field">
+          <span class="lab">내용</span>
+          <input id="f-content" class="control" type="text" placeholder="예: 이랑협동조합 5차모임" maxlength="80">
+        </label>
+
+        <label class="field">
+          <span class="lab">시작 시간</span>
+          <input id="f-start" class="control" type="datetime-local">
+        </label>
+
+        <label class="field">
+          <span class="lab">종료 시간</span>
+          <input id="f-end" class="control" type="datetime-local">
+        </label>
+
+        <label class="field">
+          <span class="lab">비고 <span class="opt">(선택)</span></span>
+          <input id="f-note" class="control" type="text" placeholder="예: 마주센터 3층 회의실" maxlength="120">
+        </label>
+
+        <button class="btn-main" id="submit-btn" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="submit-label">기록 추가</span>
+        </button>
+        <p class="status" id="form-status" role="status" aria-live="polite"></p>
+
+        <a class="btn-form" id="form-link" href="#" target="_blank" rel="noopener" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>구글 폼으로 직접 기록하기</span>
+        </a>
+      </form>
+    </section>
+
+    <div class="rec-col">
+      <section class="card records" aria-labelledby="rec-title">
+        <div class="rec-head">
+          <h2 id="rec-title">출결 기록</h2>
+          <span class="rec-count" id="rec-count">0건</span>
+          <button type="button" class="rec-refresh" id="refresh-btn" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>새로고침</span>
+          </button>
+        </div>
+        <p class="sync-line" id="sync-line" role="status" aria-live="polite"></p>
+        <ul class="list" id="list"></ul>
+      </section>
+
+      <div class="actions">
+        <a id="csv-link" class="btn-sub" href="#" download="이랑협동조합_출결_시간투자.csv">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>CSV 내보내기</span>
+        </a>
+        <p class="foot-note">CSV는 화면의 필터와 상관없이 전체 기록을 내보내요. 엑셀에서 한글이 깨지지 않도록 UTF-8(BOM)으로 저장되며, 열은 <b>순번, 이름, 내용, 시작 시간, 종료 시간, 비고</b> 순서예요.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="page-foot">이랑협동조합 조합원 활동 기록 · 문의는 조합 총무에게</p>
+  <noscript><p class="noscript">이 페이지는 기록을 추가하고 보여 주기 위해 JavaScript가 필요합니다.</p></noscript>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var MEMBERS = ['최대용','최준배','진선임','권영래','예수임','송현모','조유란'];
+  var PREFIX = 'irang_entry_v1_';
+  var SEED_FLAG = 'irang_seeded_v1';
+  var API_KEY = 'irang_api_url_v1';
+  var CACHE_KEY = 'irang_shared_cache_v1';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Known meetings from the verified calendar (chronological).
+  var PRESETS = [
+    { label:'2회차모임', date:'10/20', content:'이랑협동조합 2회차모임', start:'2026-10-20T16:30', end:'2026-10-20T18:30', note:'마주센터 (하안로 645) 3층 회의실' },
+    { label:'컨설팅', date:'10/30', content:'협동조합 컨설팅', start:'2026-10-30T13:30', end:'2026-10-30T15:30', note:'마주센터' },
+    { label:'3차모임', date:'11/13', content:'이랑협동조합 3차모임', start:'2026-11-13T14:00', end:'2026-11-13T16:00', note:'평학' },
+    { label:'4차모임', date:'11/20', content:'이랑협동조합 4차모임', start:'2026-11-20T14:00', end:'2026-11-20T16:00', note:'평학' },
+    { label:'창립총회', date:'11/28', content:'이랑협동조합 창립총회', start:'2026-11-28T13:00', end:'2026-11-28T17:00', note:'' },
+    { label:'1차 워크샾', date:'12/15', content:'이랑 1차 워크샾', start:'2026-12-15T12:05', end:'2026-12-15T14:05', note:'광명시 마주센터 3층 · 비전/R&R/창립준비금/명함/창립신고' },
+    { label:'2차 워크샾', date:'12/19', content:'아랑협동조합 2차워크샾', start:'2026-12-19T11:00', end:'2026-12-19T13:00', note:'광명시 마주센터 3층 (캘린더 표기: 아랑협동조합)' }
+  ];
+
+  function $(id){ return document.getElementById(id); }
+
+  var els = {
+    pill: $('mode-pill'),
+    pillText: $('pill-text'),
+    totalHours: $('total-hours'),
+    totalCount: $('total-count'),
+    totalMembers: $('total-members'),
+    activeMembers: $('active-members'),
+    chips: $('chips'),
+    cfg: $('cfg'),
+    cfgBadge: $('cfg-badge'),
+    apiInput: $('api-input'),
+    cfgSave: $('cfg-save'),
+    cfgTest: $('cfg-test'),
+    cfgClear: $('cfg-clear'),
+    cfgStatus: $('cfg-status'),
+    form: $('entry-form'),
+    memberSelect: $('f-name'),
+    contentInput: $('f-content'),
+    startInput: $('f-start'),
+    endInput: $('f-end'),
+    noteInput: $('f-note'),
+    quick: $('quick'),
+    submitBtn: $('submit-btn'),
+    submitLabel: $('submit-label'),
+    formStatus: $('form-status'),
+    formLink: $('form-link'),
+    recTitle: $('rec-title'),
+    recCount: $('rec-count'),
+    refreshBtn: $('refresh-btn'),
+    syncLine: $('sync-line'),
+    list: $('list'),
+    csvLink: $('csv-link')
+  };
+
+  /* ---------- state ---------- */
+
+  var mode = 'local';        // 'local' | 'shared' (Apps Script 공유 시트)
+  var apiUrl = '';
+  var records = [];
+  var filterName = '';
+  var confirmKey = null;
+  var lastPresetIndex = -1;
+  var pendingOp = false;
+  var deletingKey = null;
+  var syncing = false;
+  var loadSeq = 0;
+  var syncState = 'idle';    // idle | loading | ok | error
+  var syncMessage = '';
+  var lastSyncAt = null;
+  var fromCache = false;
+  var blobUrl = '';
+  var statusTimer = 0;
+  var presetBtns = [];
+  var chipAll = null;
+  var chipByMember = new Map();
+
+  var FORM = readFormConfig();
+
+  function readFormConfig(){
+    var cfg = (window.IRANG_CONFIG && typeof window.IRANG_CONFIG === 'object') ? window.IRANG_CONFIG : {};
+    var actionUrl = normalizeUrl(cfg.formActionUrl);
+    var viewUrl = normalizeUrl(cfg.formViewUrl);
+    var ent = (cfg.formEntries && typeof cfg.formEntries === 'object') ? cfg.formEntries : {};
+    var entries = {
+      name: String(ent.name || '').trim(),
+      content: String(ent.content || '').trim(),
+      start: String(ent.start || '').trim(),
+      end: String(ent.end || '').trim(),
+      note: String(ent.note || '').trim()
+    };
+    var complete = !!(entries.name && entries.content && entries.start && entries.end);
+    return { actionUrl: actionUrl, viewUrl: viewUrl, entries: entries, enabled: !!(actionUrl && complete) };
+  }
+
+  /* ---------- helpers ---------- */
+
+  function newId(){
+    if (window.crypto && typeof window.crypto.randomUUID === 'function'){
+      return window.crypto.randomUUID();
+    }
+    return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalizeUrl(u){
+    u = String(u == null ? '' : u).trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) return '';
+    try { new URL(u); return u; } catch (err) { return ''; }
+  }
+
+  function normalizeDT(v){
+    v = String(v == null ? '' : v).trim().replace(' ', 'T');
+    return v.length >= 16 ? v.slice(0, 16) : v;
+  }
+
+  function pad2(n){ return n < 10 ? ('0' + n) : String(n); }
+
+  function hoursOf(e){
+    var s = new Date(e.start).getTime();
+    var t = new Date(e.end).getTime();
+    if (!isFinite(s) || !isFinite(t) || t <= s) return 0;
+    return (t - s) / 3600000;
+  }
+
+  function fmtTotal(h){
+    var r = Math.round(h * 10) / 10;
+    return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  }
+
+  function fmtDur(h){
+    if (!(h > 0)) return '—';
+    var totalMin = Math.round(h * 60);
+    var hh = Math.floor(totalMin / 60);
+    var mm = totalMin % 60;
+    if (mm === 0) return hh + '시간';
+    return hh + '시간 ' + mm + '분';
+  }
+
+  function fmtDT(v){
+    var s = String(v || '').replace('T', ' ');
+    return s.length >= 16 ? s.slice(0, 16) : s;
+  }
+
+  function rangeText(start, end){
+    var s = String(start || ''), e = String(end || '');
+    var sd = s.slice(0, 10), st = s.slice(11, 16);
+    var ed = e.slice(0, 10), et = e.slice(11, 16);
+    if (sd && sd === ed) return sd + ' ' + st + '–' + et;
+    return sd + ' ' + st + ' – ' + ed + ' ' + et;
+  }
+
+  function fmtClock(d){
+    if (!(d instanceof Date) || !isFinite(d.getTime())) return '';
+    var now = new Date();
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if (d.toDateString() === now.toDateString()) return hm;
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+  }
+
+  function compareEntries(a, b){
+    var s = String(a.start || '').localeCompare(String(b.start || ''));
+    if (s !== 0) return s;
+    var e = String(a.end || '').localeCompare(String(b.end || ''));
+    if (e !== 0) return e;
+    var n = String(a.name || '').localeCompare(String(b.name || ''));
+    if (n !== 0) return n;
+    return String(a.content || '').localeCompare(String(b.content || ''));
+  }
+
+  function sameRecord(a, b){
+    return a.name === b.name && a.content === b.content && a.start === b.start && a.end === b.end;
+  }
+
+  function svgIcon(name){
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    var shapes = {
+      trash: [
+        { tag:'polyline', attrs:{ points:'3 6 5 6 21 6' } },
+        { tag:'path', attrs:{ d:'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' } },
+        { tag:'line', attrs:{ x1:'10', y1:'11', x2:'10', y2:'17' } },
+        { tag:'line', attrs:{ x1:'14', y1:'11', x2:'14', y2:'17' } }
+      ]
+    };
+    (shapes[name] || []).forEach(function(d){
+      var el = document.createElementNS(SVG_NS, d.tag);
+      Object.keys(d.attrs).forEach(function(k){ el.setAttribute(k, d.attrs[k]); });
+      svg.appendChild(el);
+    });
+    return svg;
+  }
+
+  function showStatus(msg, kind){
+    els.formStatus.textContent = msg;
+    els.formStatus.className = 'status' + (kind === 'err' ? ' err' : ' ok');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function(){
+      els.formStatus.textContent = '';
+      els.formStatus.className = 'status';
+    }, 6000);
+  }
+
+  function showCfgStatus(msg, kind){
+    els.cfgStatus.textContent = msg || '';
+    els.cfgStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
+  }
+
+  function friendlyError(err){
+    var m = (err && err.message) ? String(err.message) : '';
+    if (/Failed to fetch|NetworkError|Load failed|연결할 수 없어요|응답 시간|aborted/i.test(m)) {
+      return '공유 시트에 연결하지 못했어요. 인터넷 연결과 Apps Script 배포 설정(액세스 권한: 모든 사용자)을 확인해 주세요.';
+    }
+    return m || '알 수 없는 오류가 발생했어요.';
+  }
+
+  /* ---------- local storage data ---------- */
+
+  function localEntries(){
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var key = localStorage.key(i);
+        if (!key || key.indexOf(PREFIX) !== 0) continue;
+        var raw = localStorage.getItem(key);
+        if (!raw) continue;
+        try {
+          var e = JSON.parse(raw);
+          if (e && typeof e.id === 'string' && typeof e.name === 'string' &&
+              typeof e.content === 'string' && typeof e.start === 'string' && typeof e.end === 'string'){
+            out.push({
+              id: e.id,
+              name: e.name,
+              content: e.content,
+              start: normalizeDT(e.start),
+              end: normalizeDT(e.end),
+              note: typeof e.note === 'string' ? e.note : '',
+              createdAt: e.createdAt || ''
+            });
+          }
+        } catch (err) {}
+      }
+    } catch (err) {}
+    out.sort(compareEntries);
+    return out;
+  }
+
+  function seedIfNeeded(){
+    try {
+      if (localStorage.getItem(SEED_FLAG) === '1') return;
+      if (localEntries().length === 0){
+        PRESETS.forEach(function(p){
+          var entry = {
+            id: newId(),
+            name: '최대용',
+            content: p.content,
+            start: p.start,
+            end: p.end,
+            note: p.note,
+            createdAt: new Date().toISOString()
+          };
+          localStorage.setItem(PREFIX + entry.id, JSON.stringify(entry));
+        });
+      }
+      localStorage.setItem(SEED_FLAG, '1');
+    } catch (err) {}
+  }
+
+  /* ---------- shared data (Apps Script) ---------- */
+
+  function sharedKey(r){
+    return [r.name, r.content, r.start, r.end].join('|');
+  }
+
+  function normalizeShared(list){
+    var out = [];
+    (list || []).forEach(function(r){
+      if (!r || typeof r.name !== 'string') return;
+      var e = {
+        id: sharedKey(r),
+        no: typeof r.no === 'number' ? r.no : 0,
+        name: r.name,
+        content: String(r.content || ''),
+        start: normalizeDT(r.start),
+        end: normalizeDT(r.end),
+        note: String(r.note || ''),
+        _shared: true
+      };
+      if (!e.content || !e.start || !e.end) return;
+      out.push(e);
+    });
+    out.sort(compareEntries);
+    return out;
+  }
+
+  function saveCache(list){
+    try {
+      var slim = list.map(function(e){
+        return { no: e.no || 0, name: e.name, content: e.content, start: e.start, end: e.end, note: e.note || '' };
+      });
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), records: slim }));
+    } catch (err) {}
+  }
+
+  function loadCache(){
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.records)) return [];
+      lastSyncAt = parsed.at ? new Date(parsed.at) : null;
+      var list = normalizeShared(parsed.records);
+      fromCache = list.length > 0;
+      return list;
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function fetchWithTimeout(url, options, ms){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var ctrl = null;
+      var opts = {};
+      Object.keys(options || {}).forEach(function(k){ opts[k] = options[k]; });
+      var timer = setTimeout(function(){
+        if (done) return;
+        done = true;
+        try { if (ctrl) ctrl.abort(); } catch (err) {}
+        reject(new Error('응답 시간이 길어요.'));
+      }, ms || 12000);
+      try {
+        if (typeof AbortController === 'function'){
+          ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+        }
+      } catch (err) {}
+      fetch(url, opts).then(function(res){
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(res);
+      }).catch(function(err){
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
+  function jsonpGet(base){
+    return new Promise(function(resolve, reject){
+      var cbName = '__irangCb' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+      var script = document.createElement('script');
+      var finished = false;
+      var timer = setTimeout(function(){ finish(new Error('응답 시간이 길어요.')); }, 12000);
+      function finish(err, data){
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+        if (err) reject(err); else resolve(data);
+      }
+      window[cbName] = function(data){ finish(null, data); };
+      script.onerror = function(){ finish(new Error('연결할 수 없어요.')); };
+      script.src = base + (base.indexOf('?') === -1 ? '?' : '&') + 'callback=' + cbName + '&t=' + Date.now();
+      document.head.appendChild(script);
+    });
+  }
+
+  function apiGetFrom(base){
+    var url = base + (base.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+    return fetchWithTimeout(url, { method:'GET', redirect:'follow', cache:'no-store' }, 12000)
+      .then(function(res){
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(txt){ return JSON.parse(txt); })
+      .catch(function(){ return jsonpGet(base); });
+  }
+
+  function apiPost(payload){
+    var url = apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+    return fetchWithTimeout(url, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }, 15000).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function(txt){
+      var data;
+      try { data = JSON.parse(txt); } catch (err) { throw new Error('공유 시트 응답을 읽지 못했어요.'); }
+      return data;
+    });
+  }
+
+  /* ---------- Google Form (중앙 제출) ---------- */
+
+  function submitToForm(entry){
+    if (!FORM.enabled) return Promise.resolve(false);
+    try {
+      var params = new URLSearchParams();
+      if (FORM.entries.name) params.append(FORM.entries.name, entry.name);
+      if (FORM.entries.content) params.append(FORM.entries.content, entry.content);
+      if (FORM.entries.start) params.append(FORM.entries.start, fmtDT(entry.start));
+      if (FORM.entries.end) params.append(FORM.entries.end, fmtDT(entry.end));
+      if (FORM.entries.note) params.append(FORM.entries.note, entry.note || '');
+      // 구글 폼은 응답 내용을 돌려주지 않으므로(no-cors) 요청이 나갔는지만 확인합니다.
+      return fetch(FORM.actionUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: params
+      }).then(function(){ return true; }).catch(function(){ return false; });
+    } catch (err) {
+      return Promise.resolve(false);
+    }
+  }
+
+  /* ---------- chips ---------- */
+
+  function makeChip(member, label){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.setAttribute('data-member', member);
+    var n = document.createElement('span');
+    n.className = 'chip-name';
+    n.textContent = label;
+    var h = document.createElement('span');
+    h.className = 'chip-h';
+    h.textContent = '';
+    b.append(n, h);
+    b.addEventListener('click', function(){
+      if (member === ''){
+        filterName = '';
+      } else {
+        filterName = (filterName === member) ? '' : member;
+        if (filterName === member) els.memberSelect.value = member;
+      }
+      confirmKey = null;
+      render();
+    });
+    return b;
+  }
+
+  function initChips(){
+    chipAll = makeChip('', '전체');
+    els.chips.appendChild(chipAll);
+    MEMBERS.forEach(function(m){
+      var c = makeChip(m, m);
+      chipByMember.set(m, c);
+      els.chips.appendChild(c);
+    });
+  }
+
+  function updateChip(el, on, subText, zero){
+    el.classList.toggle('on', on);
+    el.classList.toggle('zero', !!zero);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.querySelector('.chip-h').textContent = subText;
+  }
+
+  function renderChips(){
+    var stat = new Map();
+    MEMBERS.forEach(function(m){ stat.set(m, { count: 0, hours: 0 }); });
+    records.forEach(function(e){
+      var s = stat.get(e.name);
+      if (s){ s.count++; s.hours += hoursOf(e); }
+    });
+    updateChip(chipAll, filterName === '', records.length + '건', false);
+    MEMBERS.forEach(function(m){
+      var s = stat.get(m);
+      updateChip(chipByMember.get(m), filterName === m, fmtTotal(s.hours) + '시간', s.count === 0);
+    });
+  }
+
+  /* ---------- presets ---------- */
+
+  function initPresets(){
+    PRESETS.forEach(function(p, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'qbtn';
+      var l = document.createElement('span');
+      l.textContent = p.label;
+      var d = document.createElement('small');
+      d.textContent = p.date;
+      b.append(l, d);
+      b.setAttribute('aria-label', p.content + ' (' + p.date + ') 내용과 시간 채우기');
+      b.addEventListener('click', function(){ applyPreset(i); });
+      els.quick.appendChild(b);
+      presetBtns.push(b);
+    });
+  }
+
+  function applyPreset(i){
+    var p = PRESETS[i];
+    els.contentInput.value = p.content;
+    els.startInput.value = p.start;
+    els.endInput.value = p.end;
+    els.noteInput.value = p.note;
+    lastPresetIndex = i;
+    updatePresetState();
+  }
+
+  function updatePresetState(){
+    presetBtns.forEach(function(b, i){
+      b.classList.toggle('on', i === lastPresetIndex);
+    });
+  }
+
+  function clearForm(){
+    els.contentInput.value = '';
+    els.startInput.value = '';
+    els.endInput.value = '';
+    els.noteInput.value = '';
+    lastPresetIndex = -1;
+    updatePresetState();
+  }
+
+  /* ---------- records ---------- */
+
+  function buildConfirmBar(e){
+    var bar = document.createElement('div');
+    bar.className = 'confirm-bar';
+    var busy = deletingKey === e.id;
+
+    var msg = document.createElement('span');
+    msg.className = 'confirm-msg';
+    if (mode === 'shared'){
+      msg.textContent = '공유 시트에서 이 기록을 삭제할까요?';
+    } else if (FORM.enabled){
+      msg.textContent = '이 브라우저 목록에서 삭제할까요? (구글 폼에 이미 제출된 응답은 그대로 남아요.)';
+    } else {
+      msg.textContent = '이 기록을 삭제할까요?';
+    }
+
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'mini cancel';
+    cancel.textContent = '취소';
+    cancel.disabled = busy;
+    cancel.addEventListener('click', function(){
+      if (busy) return;
+      confirmKey = null;
+      render();
+    });
+
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'mini danger';
+    ok.textContent = busy ? '삭제 중…' : '삭제';
+    ok.disabled = busy;
+    ok.addEventListener('click', function(){
+      if (busy || pendingOp) return;
+      if (mode === 'local'){
+        try { localStorage.removeItem(PREFIX + e.id); } catch (err) {}
+        records = localEntries();
+        confirmKey = null;
+        render();
+        showStatus('기록을 삭제했어요.', 'ok');
+      } else {
+        deleteShared(e);
+      }
+    });
+
+    bar.append(msg, cancel, ok);
+    return bar;
+  }
+
+  function buildRow(e, num){
+    var li = document.createElement('li');
+    li.className = 'row';
+
+    var numEl = document.createElement('div');
+    numEl.className = 'num';
+    numEl.textContent = String(num);
+
+    var main = document.createElement('div');
+    main.className = 'main';
+    var content = document.createElement('div');
+    content.className = 'content';
+    content.textContent = e.content;
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = e.name + ' · ' + rangeText(e.start, e.end);
+    main.append(content, meta);
+    if (e.note){
+      var note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = e.note;
+      main.appendChild(note);
+    }
+
+    var right = document.createElement('div');
+    right.className = 'right';
+    var dur = document.createElement('span');
+    dur.className = 'dur';
+    dur.textContent = fmtDur(hoursOf(e));
+    right.appendChild(dur);
+
+    if (confirmKey !== e.id){
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del';
+      del.setAttribute('aria-label', e.name + '의 ' + e.content + ' 기록 삭제');
+      del.appendChild(svgIcon('trash'));
+      del.addEventListener('click', function(){
+        confirmKey = e.id;
+        render();
+        var c = els.list.querySelector('.confirm-bar .cancel');
+        if (c) c.focus();
+      });
+      right.appendChild(del);
+    }
+
+    li.append(numEl, main, right);
+    if (confirmKey === e.id){
+      li.classList.add('confirming');
+      li.appendChild(buildConfirmBar(e));
+    }
+    return li;
+  }
+
+  function renderList(){
+    var shown = filterName ? records.filter(function(e){ return e.name === filterName; }) : records;
+    els.recTitle.textContent = filterName ? ('출결 기록 · ' + filterName) : '출결 기록';
+    els.recCount.textContent = shown.length + '건';
+    els.list.replaceChildren();
+
+    if (!shown.length){
+      var empty = document.createElement('li');
+      empty.className = 'empty';
+      if (mode === 'shared' && syncState === 'loading' && !records.length){
+        empty.textContent = '공유 시트에서 기록을 불러오는 중…';
+      } else if (mode === 'shared' && syncState === 'error' && !records.length){
+        empty.textContent = '공유 시트에 연결하지 못했어요. 잠시 후 "새로고침"을 눌러 다시 시도해 주세요.';
+      } else if (filterName){
+        empty.textContent = filterName + ' 님의 기록이 아직 없어요. 위에서 모임을 골라 첫 기록을 추가해 보세요.';
+      } else {
+        empty.textContent = '아직 기록이 없어요. 위에서 첫 기록을 추가해 보세요.';
+      }
+      els.list.appendChild(empty);
+      return;
+    }
+
+    var numById = new Map();
+    records.forEach(function(e, i){ numById.set(e.id, i + 1); });
+    shown.forEach(function(e){
+      els.list.appendChild(buildRow(e, numById.get(e.id) || 0));
+    });
+  }
+
+  /* ---------- hero / pill / sync line / csv ---------- */
+
+  function renderHero(){
+    var total = 0;
+    var active = new Set();
+    records.forEach(function(e){
+      total += hoursOf(e);
+      active.add(e.name);
+    });
+    els.totalHours.textContent = fmtTotal(total);
+    els.totalCount.textContent = String(records.length);
+    els.totalMembers.textContent = String(MEMBERS.length);
+    els.activeMembers.textContent = String(active.size);
+  }
+
+  function pillText(){
+    if (mode === 'shared'){
+      return FORM.enabled ? '공유 시트 연동됨 · 구글 폼 제출' : '공유 시트 연동됨';
+    }
+    if (FORM.enabled) return '구글 폼 연동됨 · 제출 시 중앙 기록';
+    return '이 브라우저 저장 모드 · 공유 시트 연동 가능';
+  }
+
+  function renderPill(){
+    els.pillText.textContent = pillText();
+    els.pill.classList.toggle('live', mode === 'shared' || FORM.enabled);
+    els.pill.classList.toggle('error', mode === 'shared' && syncState === 'error');
+    els.formLink.hidden = !FORM.viewUrl;
+  }
+
+  function renderSync(){
+    var btn = els.refreshBtn;
+    if (mode !== 'shared'){
+      btn.hidden = true;
+      els.syncLine.className = 'sync-line';
+      els.syncLine.textContent = FORM.enabled
+        ? '기록을 추가하면 이 브라우저 목록에 저장되고 구글 폼으로도 제출돼요. 공유 시트를 연결하면 모든 조합원이 같은 목록을 보고 함께 지울 수 있어요.'
+        : '지금은 이 브라우저에만 저장돼요. 위의 "공유 시트 연동 설정"에서 Google Sheets를 연결하면 조합원 모두가 같은 기록을 보고 함께 고칠 수 있어요.';
+      return;
+    }
+    btn.hidden = false;
+
+    if (syncState === 'loading'){
+      els.syncLine.className = 'sync-line';
+      els.syncLine.textContent = '공유 시트에서 기록을 불러오는 중…';
+    } else if (syncState === 'error'){
+      els.syncLine.className = 'sync-line err';
+      els.syncLine.textContent = syncMessage + ((fromCache && records.length) ? ' · 마지막으로 불러온 기록을 보여 주고 있어요.' : '');
+    } else if (fromCache && records.length){
+      els.syncLine.className = 'sync-line';
+      els.syncLine.textContent = '마지막으로 불러온 기록을 보여 주고 있어요.' + (lastSyncAt ? ' (' + fmtClock(lastSyncAt) + ')' : '');
+    } else if (syncState === 'ok'){
+      els.syncLine.className = 'sync-line';
+      els.syncLine.textContent = '공유 시트와 동기화됨' + (lastSyncAt ? ' · ' + fmtClock(lastSyncAt) + ' 확인' : '');
+    } else {
+      els.syncLine.className = 'sync-line';
+      els.syncLine.textContent = '';
+    }
+  }
+
+  function csvEscape(v){
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildCsv(list){
+    var head = ['순번','이름','내용','시작 시간','종료 시간','비고'];
+    var lines = [head.map(csvEscape).join(',')];
+    list.forEach(function(e, i){
+      lines.push([
+        i + 1,
+        e.name,
+        e.content,
+        fmtDT(e.start),
+        fmtDT(e.end),
+        e.note || ''
+      ].map(csvEscape).join(','));
+    });
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  function updateCsv(){
+    try {
+      var blob = new Blob([buildCsv(records)], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      els.csvLink.href = url;
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = url;
+    } catch (err) {}
+  }
+
+  /* ---------- render ---------- */
+
+  function render(){
+    renderHero();
+    renderChips();
+    renderList();
+    updateCsv();
+    renderPill();
+    renderSync();
+  }
+
+  /* ---------- mode / config ---------- */
+
+  function resolveConfig(){
+    var badQuery = false;
+    var q = '';
+    try { q = new URLSearchParams(window.location.search).get('api') || ''; } catch (err) { q = ''; }
+    if (q){
+      var nq = normalizeUrl(q);
+      if (nq){
+        try { localStorage.setItem(API_KEY, nq); } catch (err) {}
+        return { url: nq, source: 'query', badQuery: false };
+      }
+      badQuery = true;
+    }
+    var saved = '';
+    try { saved = localStorage.getItem(API_KEY) || ''; } catch (err) { saved = ''; }
+    if (saved){
+      var ns = normalizeUrl(saved);
+      if (ns) return { url: ns, source: 'saved', badQuery: badQuery };
+    }
+    var cfgUrl = '';
+    try {
+      cfgUrl = (window.IRANG_CONFIG && typeof window.IRANG_CONFIG.apiUrl === 'string') ? window.IRANG_CONFIG.apiUrl : '';
+    } catch (err) { cfgUrl = ''; }
+    var nc = normalizeUrl(cfgUrl);
+    if (nc) return { url: nc, source: 'config', badQuery: badQuery };
+    return { url: '', source: 'none', badQuery: badQuery };
+  }
+
+  function removeQueryApi(){
+    try {
+      var u = new URL(window.location.href);
+      if (!u.searchParams.has('api')) return;
+      u.searchParams.delete('api');
+      window.history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+    } catch (err) {}
+  }
+
+  function updateCfgBadge(){
+    els.cfgBadge.textContent = mode === 'shared' ? '연동 중' : '미설정';
+    els.cfgBadge.classList.toggle('live', mode === 'shared');
+  }
+
+  function applyMode(url, opts){
+    loadSeq++;
+    apiUrl = url || '';
+    mode = apiUrl ? 'shared' : 'local';
+    records = [];
+    confirmKey = null;
+    fromCache = false;
+    deletingKey = null;
+    pendingOp = false;
+    syncState = 'idle';
+    syncMessage = '';
+    lastSyncAt = null;
+    syncing = false;
+    if (mode === 'shared'){
+      records = loadCache();
+      render();
+      loadShared(opts);
+    } else {
+      seedIfNeeded();
+      records = localEntries();
+      render();
+      if (opts && opts.onDone) opts.onDone(false);
+    }
+  }
+
+  /* ---------- shared load / write ---------- */
+
+  function loadShared(opts){
+    opts = opts || {};
+    if (mode !== 'shared' || !apiUrl){
+      if (opts.onDone) opts.onDone(false);
+      return;
+    }
+    if (opts.silent && syncing) return;
+
+    var seq = ++loadSeq;
+    var base = apiUrl;
+    var requestTime = new Date();
+    syncing = true;
+    if (!opts.silent){
+      syncState = 'loading';
+      syncMessage = '';
+      renderSync();
+    }
+    els.refreshBtn.disabled = true;
+
+    apiGetFrom(base).then(function(res){
+      if (seq !== loadSeq) return;
+      if (lastSyncAt && lastSyncAt.getTime() > requestTime.getTime()) return; // 저장 응답이 더 최신
+      if (!res || !res.ok) throw new Error((res && res.error) || '공유 시트가 알 수 없는 응답을 보냈어요.');
+      if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
+      records = normalizeShared(res.records);
+      fromCache = false;
+      syncState = 'ok';
+      syncMessage = '';
+      lastSyncAt = new Date();
+      saveCache(records);
+    }).catch(function(err){
+      if (seq !== loadSeq) return;
+      if (lastSyncAt && lastSyncAt.getTime() > requestTime.getTime()) return;
+      syncState = 'error';
+      syncMessage = friendlyError(err);
+      if (!records.length) records = loadCache();
+    }).then(function(){
+      if (seq !== loadSeq) return;
+      syncing = false;
+      els.refreshBtn.disabled = false;
+      render();
+      if (opts.onDone) opts.onDone(syncState === 'ok');
+    });
+  }
+
+  function applyServerRecords(list){
+    if (!Array.isArray(list)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
+    records = normalizeShared(list);
+    fromCache = false;
+    syncState = 'ok';
+    syncMessage = '';
+    lastSyncAt = new Date();
+    saveCache(records);
+  }
+
+  function deleteShared(e){
+    if (pendingOp || deletingKey) return;
+    pendingOp = true;
+    deletingKey = e.id;
+    render();
+    apiPost({ action:'delete', name:e.name, content:e.content, start:e.start, end:e.end, note:e.note })
+      .then(function(res){
+        if (!res || !res.ok){
+          var err = new Error((res && res.error) || '기록을 삭제하지 못했어요.');
+          err.business = true;
+          throw err;
+        }
+        if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
+        finishDelete(true, null, res.records);
+      })
+      .catch(function(err){
+        if (err && err.business){ finishDelete(false, friendlyError(err), null); return; }
+        return apiGetFrom(apiUrl).then(function(res2){
+          if (res2 && res2.ok && Array.isArray(res2.records)){
+            var still = normalizeShared(res2.records).some(function(r){ return r.id === e.id; });
+            if (!still){ finishDelete(true, null, res2.records); return; }
+          }
+          finishDelete(false, friendlyError(err), null);
+        }).catch(function(){
+          finishDelete(false, friendlyError(err), null);
+        });
+      });
+  }
+
+  function finishDelete(ok, errMsg, serverRecords){
+    pendingOp = false;
+    deletingKey = null;
+    if (!ok){
+      render();
+      showStatus(errMsg || '기록을 삭제하지 못했어요.', 'err');
+      return;
+    }
+    try { applyServerRecords(serverRecords); } catch (err) {}
+    confirmKey = null;
+    render();
+    showStatus('기록을 삭제했어요.', 'ok');
+  }
+
+  function finishAdd(ok, errMsg, serverRecords, entry){
+    pendingOp = false;
+    els.submitBtn.disabled = false;
+    els.submitLabel.textContent = '기록 추가';
+    if (!ok){
+      showStatus(errMsg || '기록을 저장하지 못했어요.', 'err');
+      return;
+    }
+    try { applyServerRecords(serverRecords); } catch (err) {}
+    confirmKey = null;
+    clearForm();
+    render();
+
+    if (FORM.enabled && entry){
+      showStatus(entry.name + ' 님의 기록을 추가했어요. 구글 폼으로 제출하는 중…', 'ok');
+      submitToForm(entry).then(function(sent){
+        if (sent) showStatus(entry.name + ' 님의 기록을 추가했어요. 공유 시트와 구글 폼에 저장했어요.', 'ok');
+        else showStatus('공유 시트에는 저장했지만 구글 폼 제출은 확인하지 못했어요.', 'err');
+      });
+    } else {
+      showStatus((entry ? entry.name : '') + ' 님의 기록을 추가했어요.', 'ok');
+    }
+  }
+
+  /* ---------- form submit ---------- */
+
+  els.form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if (pendingOp) return;
+
+    var name = els.memberSelect.value;
+    var content = els.contentInput.value.trim();
+    var start = normalizeDT(els.startInput.value);
+    var end = normalizeDT(els.endInput.value);
+    var note = els.noteInput.value.trim();
+
+    if (MEMBERS.indexOf(name) === -1){
+      showStatus('이름을 선택해 주세요.', 'err');
+      els.memberSelect.focus();
+      return;
+    }
+    if (!content){
+      showStatus('내용을 입력해 주세요.', 'err');
+      els.contentInput.focus();
+      return;
+    }
+    if (!start || !end){
+      showStatus('시작 시간과 종료 시간을 모두 입력해 주세요.', 'err');
+      (start ? els.endInput : els.startInput).focus();
+      return;
+    }
+    if (new Date(end).getTime() <= new Date(start).getTime()){
+      showStatus('종료 시간은 시작 시간보다 늦어야 해요.', 'err');
+      els.endInput.focus();
+      return;
+    }
+    var duplicate = records.some(function(r){
+      return r.name === name && r.content === content && r.start === start;
+    });
+    if (duplicate){
+      showStatus('같은 이름·내용·시작 시간의 기록이 이미 있어요.', 'err');
+      return;
+    }
+
+    var entry = {
+      id: newId(),
+      name: name,
+      content: content,
+      start: start,
+      end: end,
+      note: note,
+      createdAt: new Date().toISOString()
+    };
+
+    if (mode === 'local'){
+      try {
+        localStorage.setItem(PREFIX + entry.id, JSON.stringify(entry));
+      } catch (err) {
+        showStatus('브라우저 저장 공간에 저장하지 못했어요.', 'err');
+        return;
+      }
+      records = localEntries();
+      confirmKey = null;
+      clearForm();
+      render();
+
+      if (FORM.enabled){
+        showStatus(name + ' 님의 기록을 추가했어요. 구글 폼으로 제출하는 중…', 'ok');
+        submitToForm(entry).then(function(sent){
+          if (sent) showStatus(name + ' 님의 기록을 추가했어요. 구글 폼으로도 제출했어요.', 'ok');
+          else showStatus('브라우저에는 저장했어요. 다만 구글 폼 제출은 실패했어요. 인터넷 연결을 확인해 주세요.', 'err');
+        });
+      } else {
+        showStatus(name + ' 님의 기록을 추가했어요.', 'ok');
+      }
+      return;
+    }
+
+    // shared (Apps Script 공유 시트)
+    pendingOp = true;
+    els.submitBtn.disabled = true;
+    els.submitLabel.textContent = '저장 중…';
+    apiPost({ action:'add', name: entry.name, content: entry.content, start: entry.start, end: entry.end, note: entry.note })
+      .then(function(res){
+        if (!res || !res.ok){
+          var err = new Error((res && res.error) || '기록을 저장하지 못했어요.');
+          err.business = true;
+          throw err;
+        }
+        if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
+        finishAdd(true, null, res.records, entry);
+      })
+      .catch(function(err){
+        if (err && err.business){ finishAdd(false, friendlyError(err), null, entry); return; }
+        // 저장은 됐는데 응답만 못 받았을 수 있어요 → 목록을 다시 읽어 확인합니다.
+        return apiGetFrom(apiUrl).then(function(res2){
+          if (res2 && res2.ok && Array.isArray(res2.records)){
+            var found = normalizeShared(res2.records).some(function(r){ return sameRecord(r, entry); });
+            if (found){ finishAdd(true, null, res2.records, entry); return; }
+          }
+          finishAdd(false, friendlyError(err), null, entry);
+        }).catch(function(){
+          finishAdd(false, friendlyError(err), null, entry);
+        });
+      });
+  });
+
+  els.memberSelect.addEventListener('change', function(){
+    filterName = els.memberSelect.value;
+    confirmKey = null;
+    render();
+  });
+
+  [els.contentInput, els.startInput, els.endInput, els.noteInput].forEach(function(el){
+    el.addEventListener('input', function(){
+      if (lastPresetIndex !== -1){
+        lastPresetIndex = -1;
+        updatePresetState();
+      }
+    });
+  });
+
+  els.refreshBtn.addEventListener('click', function(){
+    if (syncing) return;
+    loadShared();
+  });
+
+  /* ---------- config panel events ---------- */
+
+  els.cfgSave.addEventListener('click', function(){
+    var u = normalizeUrl(els.apiInput.value);
+    if (!u){
+      showCfgStatus('https://script.google.com/macros/s/.../exec 형식의 웹 앱 URL을 붙여넣어 주세요.', 'err');
+      els.apiInput.focus();
+      return;
+    }
+    try { localStorage.setItem(API_KEY, u); } catch (err) {}
+    removeQueryApi();
+    els.apiInput.value = u;
+    updateCfgBadge();
+    showCfgStatus('저장했어요. 공유 시트에 연결하는 중…', 'ok');
+    applyMode(u, { onDone: function(ok){
+      if (ok) showCfgStatus('연결됐어요. 공유 시트에서 ' + records.length + '건을 불러왔어요.', 'ok');
+      else showCfgStatus('연결하지 못했어요: ' + (syncMessage || '응답이 없어요.'), 'err');
+    }});
+  });
+
+  els.cfgTest.addEventListener('click', function(){
+    var u = normalizeUrl(els.apiInput.value);
+    if (!u){
+      showCfgStatus('https://script.google.com/macros/s/.../exec 형식의 웹 앱 URL을 붙여넣어 주세요.', 'err');
+      els.apiInput.focus();
+      return;
+    }
+    els.cfgTest.disabled = true;
+    showCfgStatus('연결을 확인하는 중…', 'ok');
+    apiGetFrom(u).then(function(res){
+      if (!res || !res.ok) throw new Error((res && res.error) || '응답 형식이 올바르지 않아요.');
+      var n = Array.isArray(res.records) ? res.records.length : 0;
+      showCfgStatus('연결 성공! 공유 시트에 ' + n + '건의 기록이 있어요. "저장하고 연결"을 누르면 이 브라우저에서 사용해요.', 'ok');
+    }).catch(function(err){
+      showCfgStatus('연결하지 못했어요: ' + friendlyError(err), 'err');
+    }).then(function(){
+      els.cfgTest.disabled = false;
+    });
+  });
+
+  els.cfgClear.addEventListener('click', function(){
+    try { localStorage.removeItem(API_KEY); } catch (err) {}
+    removeQueryApi();
+    els.apiInput.value = '';
+    var cfg = resolveConfig();
+    els.apiInput.value = cfg.url || '';
+    updateCfgBadge();
+    applyMode(cfg.url);
+    if (cfg.url){
+      showCfgStatus('이 브라우저의 설정을 지웠어요. config.js의 기본 주소로 다시 연결했습니다.', 'ok');
+    } else {
+      showCfgStatus('연동을 해제했어요. 이제 이 브라우저에만 저장돼요.', 'ok');
+    }
+  });
+
+  els.formLink.addEventListener('click', function(){
+    if (!FORM.viewUrl) return;
+    try {
+      var u = new URL(FORM.viewUrl);
+      u.searchParams.set('usp', 'pp_url');
+      var content = els.contentInput.value.trim();
+      var start = fmtDT(normalizeDT(els.startInput.value));
+      var end = fmtDT(normalizeDT(els.endInput.value));
+      var note = els.noteInput.value.trim();
+      if (FORM.entries.name) u.searchParams.set(FORM.entries.name, els.memberSelect.value);
+      if (FORM.entries.content && content) u.searchParams.set(FORM.entries.content, content);
+      if (FORM.entries.start && start) u.searchParams.set(FORM.entries.start, start);
+      if (FORM.entries.end && end) u.searchParams.set(FORM.entries.end, end);
+      if (FORM.entries.note && note) u.searchParams.set(FORM.entries.note, note);
+      els.formLink.href = u.toString();
+    } catch (err) {}
+  });
+
+  /* ---------- global events ---------- */
+
+  window.addEventListener('storage', function(ev){
+    if (mode !== 'local') return;
+    if (!ev.key || ev.key.indexOf(PREFIX) === 0){
+      records = localEntries();
+      render();
+    }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) return;
+    if (mode === 'shared') loadShared({ silent: true });
+    else { records = localEntries(); render(); }
+  });
+
+  setInterval(function(){
+    if (document.hidden) return;
+    if (mode === 'shared' && !syncing && !pendingOp) loadShared({ silent: true });
+  }, 60000);
+
+  /* ---------- boot ---------- */
+
+  initChips();
+  initPresets();
+  if (FORM.viewUrl) els.formLink.href = FORM.viewUrl;
+
+  var initial = resolveConfig();
+  els.apiInput.value = initial.url || '';
+  updateCfgBadge();
+  if (initial.badQuery){
+    els.cfg.open = true;
+    showCfgStatus('주소의 api 값이 올바른 웹 앱 URL이 아니라서 무시했어요.', 'err');
+  }
+  applyMode(initial.url);
+})();
+</script>
+</body>
+</html>
