@@ -67,8 +67,8 @@ function doPost(e) {
     var body = parseBody_(e);
     var action = String(body.action == null ? '' : body.action).trim().toLowerCase();
 
-    if (action !== 'add' && action !== 'delete') {
-      return respond_({ ok: false, error: '알 수 없는 요청이에요. (action: add 또는 delete)' }, e);
+    if (action !== 'add' && action !== 'delete' && action !== 'update') {
+      return respond_({ ok: false, error: '알 수 없는 요청이에요. (action: add, update 또는 delete)' }, e);
     }
 
     hasLock = lock.tryLock(20000);
@@ -78,6 +78,40 @@ function doPost(e) {
 
     var sheet = getSheet_();
     var list = readRecords_();
+
+    if (action === 'update') {
+      var oldTarget = normalizeInput_(body.old || {});
+      var newRec = normalizeInput_(body['new'] || {});
+      if (!oldTarget.name || !oldTarget.content || !oldTarget.start) {
+        return respond_({ ok: false, error: '수정할 기존 기록 정보가 부족해요.' }, e);
+      }
+      validateRecord_(newRec);
+
+      var oldIdx = -1;
+      for (var u = 0; u < list.length; u++) {
+        var cur = list[u];
+        if (cur.name === oldTarget.name && cur.content === oldTarget.content && cur.start === oldTarget.start &&
+            (!oldTarget.end || cur.end === oldTarget.end)) {
+          oldIdx = u;
+          break;
+        }
+      }
+      if (oldIdx === -1) {
+        return respond_({ ok: false, error: '수정하려는 기존 기록을 시트에서 찾지 못했어요. 새로고침 후 다시 시도해 주세요.' }, e);
+      }
+
+      for (var d = 0; d < list.length; d++) {
+        if (d === oldIdx) continue;
+        if (list[d].name === newRec.name && list[d].content === newRec.content && list[d].start === newRec.start) {
+          return respond_({ ok: false, error: '같은 이름·내용·시작 시간의 기록이 이미 있어요.' }, e);
+        }
+      }
+
+      list[oldIdx] = newRec;
+      list.sort(compareRecords_);
+      writeRecords_(sheet, list);
+      return respond_({ ok: true, updated: newRec, records: readRecords_() }, e);
+    }
 
     if (action === 'add') {
       var rec = normalizeInput_(body);
