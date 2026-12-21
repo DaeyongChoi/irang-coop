@@ -359,6 +359,71 @@
   }
   .noscript{ margin:12px 0; padding:12px 14px; border-radius:12px; background:var(--card); font-size:14px; }
 
+  /* ---- auth (권한 상태 · 로그인) ---- */
+  [hidden]{ display:none !important; }
+  .auth-bar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    margin-top:12px; padding:10px 12px;
+    background:var(--card); border-radius:16px;
+  }
+  .role-badge{
+    display:inline-flex; align-items:center; gap:4px;
+    min-height:34px; padding:4px 12px; border-radius:999px;
+    background:var(--fill); color:var(--text);
+    font-size:13px; font-weight:700; line-height:1.3;
+  }
+  .role-badge.role-admin{ background:var(--key); color:var(--on-key); }
+  .role-badge.role-subadmin{ background:#1D4ED8; color:#FFFFFF; }
+  .auth-btn{
+    margin-left:auto;
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:0 14px; border-radius:12px;
+    background:var(--fill); color:var(--text);
+    font-size:13px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .auth-btn:active{ transform:scale(.97); }
+  .auth-btn.primary{ background:var(--key); color:var(--on-key); }
+  .view-only-note{
+    margin:0; padding:12px 16px;
+    background:var(--card); border-radius:16px;
+    font-size:13.5px; font-weight:600; line-height:1.5; color:var(--amber);
+  }
+  .auth-panel{ margin-top:0; }
+  .auth-panel h2{ margin-bottom:10px; }
+
+  /* ---- admin (권한 관리) ---- */
+  .admin-card{ margin-top:12px; }
+  .admin-card .cfg-help{ margin-top:0; }
+  .admin-list{ list-style:none; margin:12px 0 0; padding:0; }
+  .admin-row{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    padding:10px 0; border-top:1px solid var(--line);
+  }
+  .admin-row:first-child{ border-top:none; }
+  .admin-name{ font-size:14.5px; font-weight:700; min-width:64px; }
+  .admin-role{
+    display:inline-flex; align-items:center; min-height:26px; padding:0 10px;
+    border-radius:999px; background:var(--fill); color:var(--quiet);
+    font-size:12px; font-weight:700;
+  }
+  .admin-role.sub{ background:#1D4ED8; color:#FFFFFF; }
+  .admin-role.admin{ background:var(--key); color:var(--on-key); }
+  .admin-toggle{
+    margin-left:auto;
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:0 14px; border-radius:12px;
+    background:var(--fill); color:var(--text);
+    font-size:13px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .admin-toggle:active{ transform:scale(.97); }
+  .admin-toggle:disabled{ opacity:.55; cursor:default; }
+  .admin-sub{ margin:18px 0 0; font-size:14px; font-weight:700; letter-spacing:-.01em; }
+  .admin-pin-row{ display:flex; gap:8px; align-items:stretch; margin-top:8px; }
+  .admin-pin-row .control{ flex:1; min-width:0; }
+  .admin-pin-row .btn-a{ flex:none; min-height:48px; }
+
   /* ---- wide ---- */
   @media (min-width: 780px){
     .page{ padding:0 24px; }
@@ -399,6 +464,35 @@
     <div class="chips" id="chips" role="group" aria-label="조합원별 기록 보기"></div>
   </div>
 
+  <section class="auth-bar" id="auth-bar" aria-label="권한 상태">
+    <span class="role-badge" id="role-badge">👁️ 보기 전용</span>
+    <button type="button" class="auth-btn primary" id="auth-login-btn">🔐 관리자/부관리자 로그인</button>
+    <button type="button" class="auth-btn" id="auth-logout-btn" hidden>보기 전용으로 전환(로그아웃)</button>
+  </section>
+
+  <div class="card auth-panel" id="auth-panel" hidden>
+    <h2>관리자·부관리자 로그인</h2>
+    <label class="field" style="margin-top:0">
+      <span class="lab">이름</span>
+      <span class="sel-wrap">
+        <select id="auth-actor" class="control"></select>
+        <svg class="icon sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </span>
+    </label>
+    <label class="field">
+      <span class="lab">PIN</span>
+      <input id="auth-pin" class="control" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PIN 4~12자리">
+    </label>
+    <div class="form-btns">
+      <button type="button" class="btn-main" id="auth-login-submit">로그인</button>
+      <button type="button" class="btn-cancel" id="auth-login-cancel">취소</button>
+    </div>
+    <p class="status" id="auth-status" role="status" aria-live="polite"></p>
+    <p class="foot-note">관리자·부관리자로 지정된 조합원만 로그인할 수 있어요. 일반 조합원은 보기 전용으로 모든 기록을 볼 수 있습니다.</p>
+  </div>
+
+  <p class="view-only-note" id="view-only-note">현재 보기 전용 모드예요. 기록 추가·수정은 관리자 또는 부관리자 로그인 후 이용할 수 있어요.</p>
+
   <details class="card cfg" id="cfg">
     <summary>
       <svg class="icon cfg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -435,7 +529,7 @@
   </details>
 
   <div class="cols">
-    <section class="card form" aria-labelledby="form-title">
+    <section class="card form" id="form-card" aria-labelledby="form-title">
       <h2 id="form-title">출결 기록 추가</h2>
       <form id="entry-form" novalidate autocomplete="off">
         <label class="field" style="margin-top:0">
@@ -455,7 +549,7 @@
           </span>
         </label>
 
-        <div class="member-add">
+        <div class="member-add" id="member-add-wrap">
           <button type="button" class="member-add-toggle" id="member-add-btn" aria-expanded="false" aria-controls="member-add-panel">+ 조합원 추가</button>
           <div class="member-add-panel" id="member-add-panel" hidden>
             <div class="member-add-row">
@@ -535,6 +629,24 @@
     </div>
   </div>
 
+  <section class="card admin-card" id="admin-card" hidden aria-labelledby="admin-title">
+    <h2 id="admin-title">👑 권한 관리</h2>
+    <p class="cfg-help">조합원별 권한을 바꿀 수 있어요. 부관리자는 출결 기록 등록·수정·삭제만 할 수 있고, 조합원 추가·권한 관리·PIN 변경은 관리자만 할 수 있습니다.</p>
+    <ul class="admin-list" id="admin-list"></ul>
+
+    <h3 class="admin-sub">관리자 PIN 변경</h3>
+    <div class="admin-pin-row">
+      <input id="new-admin-pin" class="control" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="새 관리자 PIN (4~12자리)" aria-label="새 관리자 PIN">
+      <button type="button" class="btn-a" id="save-admin-pin">저장</button>
+    </div>
+    <h3 class="admin-sub">부관리자 PIN 변경</h3>
+    <div class="admin-pin-row">
+      <input id="new-subadmin-pin" class="control" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="새 부관리자 PIN (4~12자리)" aria-label="새 부관리자 PIN">
+      <button type="button" class="btn-a" id="save-subadmin-pin">저장</button>
+    </div>
+    <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+  </section>
+
   <p class="page-foot">이랑협동조합 조합원 활동 기록 · 문의는 조합 총무에게</p>
   <noscript><p class="noscript">이 페이지는 기록을 추가하고 보여 주기 위해 JavaScript가 필요합니다.</p></noscript>
 </div>
@@ -552,7 +664,12 @@
   var SEED_FLAG_V1 = 'irang_seeded_v1';
   var API_KEY = 'irang_api_url_v1';
   var CACHE_KEY = 'irang_shared_cache_v1';
+  var AUTH_KEY = 'irang_auth_v1';
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var ADMIN_NAME = '최대용';
+  var ROLE_ADMIN = '관리자';
+  var ROLE_SUBADMIN = '부관리자';
+  var ROLE_MEMBER = '일반';
 
   // Known meetings from the verified calendar (chronological).
   var PRESETS = [
@@ -607,7 +724,27 @@
     refreshBtn: $('refresh-btn'),
     syncLine: $('sync-line'),
     list: $('list'),
-    csvLink: $('csv-link')
+    csvLink: $('csv-link'),
+    authBar: $('auth-bar'),
+    roleBadge: $('role-badge'),
+    authLoginBtn: $('auth-login-btn'),
+    authLogoutBtn: $('auth-logout-btn'),
+    authPanel: $('auth-panel'),
+    authActor: $('auth-actor'),
+    authPin: $('auth-pin'),
+    authLoginSubmit: $('auth-login-submit'),
+    authLoginCancel: $('auth-login-cancel'),
+    authStatus: $('auth-status'),
+    viewOnlyNote: $('view-only-note'),
+    formCard: $('form-card'),
+    memberAddWrap: $('member-add-wrap'),
+    adminCard: $('admin-card'),
+    adminList: $('admin-list'),
+    newAdminPin: $('new-admin-pin'),
+    saveAdminPin: $('save-admin-pin'),
+    newSubadminPin: $('new-subadmin-pin'),
+    saveSubadminPin: $('save-subadmin-pin'),
+    adminStatus: $('admin-status')
   };
 
   /* ---------- state ---------- */
@@ -633,6 +770,15 @@
   var presetBtns = [];
   var chipAll = null;
   var chipByMember = new Map();
+
+  // 권한 상태: role '' = 보기 전용, '관리자' | '부관리자' = 편집 가능
+  var ROLES = { '최대용': '관리자' };
+  var auth = null;           // { actor, pin, role }
+  var role = '';
+  var authChecked = false;
+  var authBusy = false;
+  var roleBusy = false;
+  var pinBusy = false;
 
   var FORM = readFormConfig();
 
@@ -887,7 +1033,7 @@
       var slim = list.map(function(e){
         return { no: e.no || 0, name: e.name, content: e.content, start: e.start, end: e.end, note: e.note || '' };
       });
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), records: slim, members: MEMBERS }));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), records: slim, members: MEMBERS, roles: ROLES }));
     } catch (err) {}
   }
 
@@ -899,6 +1045,7 @@
       if (!parsed || !Array.isArray(parsed.records)) return [];
       lastSyncAt = parsed.at ? new Date(parsed.at) : null;
       if (Array.isArray(parsed.members) && parsed.members.length) setMembers(parsed.members);
+      if (parsed.roles && typeof parsed.roles === 'object') setRoles(parsed.roles);
       var list = normalizeShared(parsed.records);
       fromCache = list.length > 0;
       return list;
@@ -1135,6 +1282,7 @@
     els.memberAddSave.textContent = '추가';
     if (!ok){
       showMemberAddStatus(errMsg || '조합원을 추가하지 못했어요.', 'err');
+      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     if (res && Array.isArray(res.members) && res.members.length){
@@ -1188,7 +1336,7 @@
     addingMember = true;
     els.memberAddSave.disabled = true;
     els.memberAddSave.textContent = '추가 중…';
-    apiPost({ action: 'addMember', name: name }).then(function(res){
+    apiPost({ action: 'addMember', name: name, auth: authPayload() }).then(function(res){
       if (!res || !res.ok){
         var err = new Error((res && res.error) || '조합원을 추가하지 못했어요.');
         err.business = true;
@@ -1477,7 +1625,7 @@
     dur.textContent = fmtDur(hoursOf(e));
     right.appendChild(dur);
 
-    if (confirmKey !== e.id){
+    if (canEdit() && confirmKey !== e.id){
       var editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'edit';
@@ -1501,7 +1649,7 @@
     }
 
     li.append(numEl, main, right);
-    if (confirmKey === e.id){
+    if (canEdit() && confirmKey === e.id){
       li.classList.add('confirming');
       li.appendChild(buildConfirmBar(e));
     }
@@ -1522,9 +1670,9 @@
       } else if (mode === 'shared' && syncState === 'error' && !records.length){
         empty.textContent = '공유 시트에 연결하지 못했어요. 잠시 후 "새로고침"을 눌러 다시 시도해 주세요.';
       } else if (filterName){
-        empty.textContent = filterName + ' 님의 기록이 아직 없어요. 위에서 모임을 골라 첫 기록을 추가해 보세요.';
+        empty.textContent = filterName + ' 님의 기록이 아직 없어요.' + (canEdit() ? ' 위에서 모임을 골라 첫 기록을 추가해 보세요.' : '');
       } else {
-        empty.textContent = '아직 기록이 없어요. 위에서 첫 기록을 추가해 보세요.';
+        empty.textContent = '아직 기록이 없어요.' + (canEdit() ? ' 위에서 첫 기록을 추가해 보세요.' : '');
       }
       els.list.appendChild(empty);
       return;
@@ -1639,6 +1787,303 @@
     updateCsv();
     renderPill();
     renderSync();
+    renderAuthUI();
+    renderAdmin();
+  }
+
+  /* ---------- auth / roles ---------- */
+
+  function canEdit(){ return role === '관리자' || role === '부관리자'; }
+  function isAdmin(){ return role === '관리자'; }
+  function authPayload(){ return auth ? { actor: auth.actor, pin: auth.pin } : null; }
+
+  function setRoles(list){
+    var next = {};
+    if (list && typeof list === 'object'){
+      Object.keys(list).forEach(function(k){
+        if (k === ADMIN_NAME) next[k] = ROLE_ADMIN;
+        else next[k] = (String(list[k] || '') === ROLE_SUBADMIN) ? ROLE_SUBADMIN : ROLE_MEMBER;
+      });
+    }
+    next[ADMIN_NAME] = ROLE_ADMIN;
+    ROLES = next;
+  }
+
+  function roleOf(name){
+    if (name === ADMIN_NAME) return ROLE_ADMIN;
+    return ROLES[name] === ROLE_SUBADMIN ? ROLE_SUBADMIN : ROLE_MEMBER;
+  }
+
+  function readStoredAuth(){
+    try {
+      var raw = sessionStorage.getItem(AUTH_KEY);
+      if (!raw) return null;
+      var a = JSON.parse(raw);
+      if (a && a.actor && a.pin && (a.role === ROLE_ADMIN || a.role === ROLE_SUBADMIN)) return { actor: a.actor, pin: a.pin, role: a.role };
+    } catch (err) {}
+    return null;
+  }
+
+  function saveAuth(){
+    try {
+      if (auth) sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+      else sessionStorage.removeItem(AUTH_KEY);
+    } catch (err) {}
+  }
+
+  function showAuthStatus(msg, kind){
+    els.authStatus.textContent = msg || '';
+    els.authStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
+  }
+
+  function showAdminStatus(msg, kind){
+    els.adminStatus.textContent = msg || '';
+    els.adminStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
+  }
+
+  function roleBadgeText(){
+    if (role === ROLE_ADMIN) return '👑 ' + ((auth && auth.actor) || ADMIN_NAME) + ' (관리자)';
+    if (role === ROLE_SUBADMIN) return '🛡️ ' + ((auth && auth.actor) || '') + ' (부관리자)';
+    return '👁️ 보기 전용';
+  }
+
+  function renderAuthUI(){
+    els.roleBadge.textContent = roleBadgeText();
+    els.roleBadge.className = 'role-badge' + (role === ROLE_ADMIN ? ' role-admin' : role === ROLE_SUBADMIN ? ' role-subadmin' : '');
+    els.authLoginBtn.hidden = role !== '';
+    els.authLogoutBtn.hidden = role === '';
+    els.viewOnlyNote.hidden = role !== '';
+    els.formCard.hidden = !canEdit();
+    els.memberAddWrap.hidden = !isAdmin();
+    els.adminCard.hidden = !isAdmin();
+    if (!isAdmin() && els.memberAddPanel && !els.memberAddPanel.hidden) closeMemberAdd();
+    if (!canEdit() && editingEntry) cancelEdit();
+  }
+
+  function renderAuthActors(){
+    var current = els.authActor.value;
+    els.authActor.replaceChildren();
+    var privileged = [];
+    if (roleOf(ADMIN_NAME) === ROLE_ADMIN) privileged.push(ADMIN_NAME);
+    MEMBERS.forEach(function(m){
+      if (m === ADMIN_NAME) return;
+      if (roleOf(m) === ROLE_SUBADMIN) privileged.push(m);
+    });
+    privileged.forEach(function(m){
+      var o = document.createElement('option');
+      o.value = m;
+      o.textContent = m + ' (' + roleOf(m) + ')';
+      els.authActor.appendChild(o);
+    });
+    if (current && privileged.indexOf(current) !== -1) els.authActor.value = current;
+  }
+
+  function openAuthPanel(){
+    if (mode !== 'shared'){
+      showCfgStatus('공유 시트(Apps Script)와 연결된 뒤에 관리자·부관리자 로그인을 쓸 수 있어요.', 'err');
+      els.cfg.open = true;
+      return;
+    }
+    renderAuthActors();
+    els.authPin.value = '';
+    showAuthStatus('', 'ok');
+    els.authPanel.hidden = false;
+    els.authLoginBtn.hidden = true;
+    els.authPin.focus();
+  }
+
+  function closeAuthPanel(){
+    els.authPanel.hidden = true;
+    els.authPin.value = '';
+    showAuthStatus('', 'ok');
+    els.authLoginBtn.hidden = role !== '';
+  }
+
+  function submitAuthLogin(){
+    if (authBusy) return;
+    var actor = els.authActor.value;
+    var pin = els.authPin.value.trim();
+    if (!actor){
+      showAuthStatus('로그인할 조합원을 선택해 주세요.', 'err');
+      return;
+    }
+    if (!pin){
+      showAuthStatus('PIN을 입력해 주세요.', 'err');
+      els.authPin.focus();
+      return;
+    }
+    if (mode !== 'shared'){
+      showAuthStatus('공유 시트(Apps Script)와 연결된 뒤에 로그인할 수 있어요.', 'err');
+      return;
+    }
+
+    authBusy = true;
+    els.authLoginSubmit.disabled = true;
+    els.authLoginSubmit.textContent = '확인 중…';
+    showAuthStatus('', 'ok');
+
+    apiPost({ action: 'verifyAuth', auth: { actor: actor, pin: pin } }).then(function(res){
+      if (!res || !res.ok){
+        var err = new Error((res && res.error) || '관리자 또는 부관리자 PIN을 확인해 주세요.');
+        err.business = true;
+        throw err;
+      }
+      if (res.role !== ROLE_ADMIN && res.role !== ROLE_SUBADMIN) throw new Error('로그인 권한을 확인하지 못했어요.');
+      auth = { actor: res.actor || actor, pin: pin, role: res.role };
+      role = res.role;
+      saveAuth();
+      closeAuthPanel();
+      showAdminStatus('', 'ok');
+      render();
+    }).catch(function(err){
+      showAuthStatus(friendlyError(err), 'err');
+    }).then(function(){
+      authBusy = false;
+      els.authLoginSubmit.disabled = false;
+      els.authLoginSubmit.textContent = '로그인';
+    });
+  }
+
+  function logoutAuth(){
+    auth = null;
+    role = '';
+    authChecked = true;
+    saveAuth();
+    confirmKey = null;
+    editingEntry = null;
+    els.formTitle.textContent = '출결 기록 추가';
+    els.submitLabel.textContent = '기록 추가';
+    els.cancelEditBtn.hidden = true;
+    clearForm();
+    closeAuthPanel();
+    showAdminStatus('', 'ok');
+    render();
+  }
+
+  // 저장된 로그인(새로고침 유지)이 아직 유효한지 서버에 한 번 확인한다.
+  function resyncAuth(){
+    if (!auth || mode !== 'shared' || !apiUrl) return Promise.resolve();
+    var probe = { actor: auth.actor, pin: auth.pin };
+    return apiPost({ action: 'verifyAuth', auth: probe }).then(function(res){
+      if (res && res.ok && (res.role === ROLE_ADMIN || res.role === ROLE_SUBADMIN)){
+        role = res.role;
+        if (auth){ auth.role = res.role; saveAuth(); }
+      } else if (res && !res.ok){
+        // 권한이 해제됐거나 PIN이 바뀐 경우 → 보기 전용으로 돌린다.
+        auth = null;
+        role = '';
+        saveAuth();
+        editingEntry = null;
+        confirmKey = null;
+      }
+      render();
+    }).catch(function(){});
+  }
+
+  function renderAdmin(){
+    if (!els.adminList) return;
+    els.adminList.replaceChildren();
+    if (!isAdmin()) return;
+    MEMBERS.forEach(function(m){
+      var r = roleOf(m);
+      var li = document.createElement('li');
+      li.className = 'admin-row';
+      var nameEl = document.createElement('span');
+      nameEl.className = 'admin-name';
+      nameEl.textContent = m;
+      var roleEl = document.createElement('span');
+      roleEl.className = 'admin-role' + (r === ROLE_ADMIN ? ' admin' : r === ROLE_SUBADMIN ? ' sub' : '');
+      roleEl.textContent = r;
+      li.append(nameEl, roleEl);
+      if (m !== ADMIN_NAME){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'admin-toggle';
+        btn.textContent = (r === ROLE_SUBADMIN) ? '일반으로 변경' : '부관리자로 지정';
+        btn.disabled = roleBusy;
+        btn.setAttribute('aria-label', m + ' 님을 ' + ((r === ROLE_SUBADMIN) ? '일반' : '부관리자') + '으로 변경');
+        btn.addEventListener('click', function(){
+          changeRole(m, (roleOf(m) === ROLE_SUBADMIN) ? ROLE_MEMBER : ROLE_SUBADMIN);
+        });
+        li.appendChild(btn);
+      }
+      els.adminList.appendChild(li);
+    });
+  }
+
+  function changeRole(targetName, newRole){
+    if (roleBusy || !isAdmin()) return;
+    if (mode !== 'shared'){
+      showAdminStatus('공유 시트(Apps Script)와 연결된 뒤에 권한을 바꿀 수 있어요.', 'err');
+      return;
+    }
+    roleBusy = true;
+    showAdminStatus('', 'ok');
+    renderAdmin();
+    apiPost({ action: 'setRole', auth: authPayload(), targetName: targetName, role: newRole }).then(function(res){
+      if (!res || !res.ok){
+        var err = new Error((res && res.error) || '권한을 변경하지 못했어요.');
+        err.business = true;
+        throw err;
+      }
+      if (res.members && res.members.length) setMembers(res.members);
+      if (res.roles) setRoles(res.roles);
+      showAdminStatus(targetName + ' 님을 ' + newRole + (newRole === ROLE_SUBADMIN ? '로 지정했어요.' : '으로 변경했어요.'), 'ok');
+    }).catch(function(err){
+      showAdminStatus(friendlyError(err), 'err');
+    }).then(function(){
+      roleBusy = false;
+      render();
+    });
+  }
+
+  function changePin(kind){
+    if (pinBusy || !isAdmin()) return;
+    var isAdminPin = kind === 'admin';
+    var input = isAdminPin ? els.newAdminPin : els.newSubadminPin;
+    var btn = isAdminPin ? els.saveAdminPin : els.saveSubadminPin;
+    var label = isAdminPin ? '관리자' : '부관리자';
+    var v = input.value.trim();
+    if (!v){
+      showAdminStatus('변경할 ' + label + ' PIN을 입력해 주세요.', 'err');
+      input.focus();
+      return;
+    }
+    if (!/^[0-9A-Za-z]{4,12}$/.test(v)){
+      showAdminStatus(label + ' PIN은 4~12자리 숫자 또는 영문이어야 해요.', 'err');
+      input.focus();
+      return;
+    }
+    if (mode !== 'shared'){
+      showAdminStatus('공유 시트(Apps Script)와 연결된 뒤에 PIN을 바꿀 수 있어요.', 'err');
+      return;
+    }
+    pinBusy = true;
+    btn.disabled = true;
+    btn.textContent = '저장 중…';
+    showAdminStatus('', 'ok');
+    var payload = { action: 'changePins', auth: authPayload() };
+    if (isAdminPin) payload.newAdminPin = v; else payload.newSubadminPin = v;
+    apiPost(payload).then(function(res){
+      if (!res || !res.ok){
+        var err = new Error((res && res.error) || (label + ' PIN을 변경하지 못했어요.'));
+        err.business = true;
+        throw err;
+      }
+      input.value = '';
+      if (isAdminPin && auth){ auth.pin = v; saveAuth(); }
+      showAdminStatus(label + ' PIN을 변경했어요.', 'ok');
+    }).catch(function(err){
+      showAdminStatus(friendlyError(err), 'err');
+    }).then(function(){
+      pinBusy = false;
+      btn.disabled = false;
+      btn.textContent = '저장';
+    });
+  }
+
+  function isAuthError(msg){
+    return /PIN|관리자만|권한/.test(String(msg || ''));
   }
 
   /* ---------- mode / config ---------- */
@@ -1688,6 +2133,7 @@
     loadSeq++;
     apiUrl = url || '';
     mode = apiUrl ? 'shared' : 'local';
+    authChecked = false;
     updateCfgBadge();
     records = [];
     confirmKey = null;
@@ -1743,6 +2189,7 @@
       if (!res || !res.ok) throw new Error((res && res.error) || '공유 시트가 알 수 없는 응답을 보냈어요.');
       if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
       if (Array.isArray(res.members) && res.members.length) setMembers(res.members);
+      if (res.roles && typeof res.roles === 'object') setRoles(res.roles);
       records = normalizeShared(res.records);
       fromCache = false;
       syncState = 'ok';
@@ -1760,6 +2207,10 @@
       syncing = false;
       els.refreshBtn.disabled = false;
       render();
+      if (auth && mode === 'shared' && !authChecked){
+        authChecked = true;
+        resyncAuth();
+      }
       if (opts.onDone) opts.onDone(syncState === 'ok');
     });
   }
@@ -1779,7 +2230,7 @@
     pendingOp = true;
     deletingKey = e.id;
     render();
-    apiPost({ action:'delete', name:e.name, content:e.content, start:e.start, end:e.end, note:e.note })
+    apiPost({ action:'delete', name:e.name, content:e.content, start:e.start, end:e.end, note:e.note, auth: authPayload() })
       .then(function(res){
         if (!res || !res.ok){
           var err = new Error((res && res.error) || '기록을 삭제하지 못했어요.');
@@ -1809,6 +2260,7 @@
     if (!ok){
       render();
       showStatus(errMsg || '기록을 삭제하지 못했어요.', 'err');
+      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     try { applyServerRecords(serverRecords); } catch (err) {}
@@ -1823,6 +2275,7 @@
     if (!ok){
       els.submitLabel.textContent = editingEntry ? '수정 저장' : '기록 추가';
       showStatus(errMsg || '기록을 수정하지 못했어요.', 'err');
+      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     try { applyServerRecords(serverRecords); } catch (err) {}
@@ -1838,6 +2291,7 @@
     els.submitLabel.textContent = '기록 추가';
     if (!ok){
       showStatus(errMsg || '기록을 저장하지 못했어요.', 'err');
+      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     try { applyServerRecords(serverRecords); } catch (err) {}
@@ -1930,14 +2384,15 @@
       els.submitLabel.textContent = '수정 중…';
       apiPost({
         action: 'update',
+        auth: authPayload(),
         old: { name: oldRec.name, content: oldRec.content, start: oldRec.start, end: oldRec.end },
         'new': { name: updated.name, content: updated.content, start: updated.start, end: updated.end, note: updated.note }
       }).then(function(res){
         if (res && !res.ok && String(res.error || '').indexOf('알 수 없는 요청') !== -1){
           // 구버전 Apps Script 호환: delete 후 add 순차 실행
-          return apiPost({ action:'delete', name:oldRec.name, content:oldRec.content, start:oldRec.start, end:oldRec.end, note:oldRec.note })
+          return apiPost({ action:'delete', name:oldRec.name, content:oldRec.content, start:oldRec.start, end:oldRec.end, note:oldRec.note, auth: authPayload() })
             .then(function(){
-              return apiPost({ action:'add', name:updated.name, content:updated.content, start:updated.start, end:updated.end, note:updated.note });
+              return apiPost({ action:'add', name:updated.name, content:updated.content, start:updated.start, end:updated.end, note:updated.note, auth: authPayload() });
             });
         }
         return res;
@@ -1993,7 +2448,7 @@
     pendingOp = true;
     els.submitBtn.disabled = true;
     els.submitLabel.textContent = '저장 중…';
-    apiPost({ action:'add', name: entry.name, content: entry.content, start: entry.start, end: entry.end, note: entry.note })
+    apiPost({ action:'add', name: entry.name, content: entry.content, start: entry.start, end: entry.end, note: entry.note, auth: authPayload() })
       .then(function(res){
         if (!res || !res.ok){
           var err = new Error((res && res.error) || '기록을 저장하지 못했어요.');
@@ -2062,6 +2517,32 @@
       ev.preventDefault();
       submitMemberAdd();
     }
+  });
+
+  /* ---------- auth panel events ---------- */
+
+  els.authLoginBtn.addEventListener('click', openAuthPanel);
+  els.authLogoutBtn.addEventListener('click', logoutAuth);
+  els.authLoginCancel.addEventListener('click', closeAuthPanel);
+  els.authLoginSubmit.addEventListener('click', submitAuthLogin);
+  els.authPin.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){
+      ev.preventDefault();
+      submitAuthLogin();
+    }
+  });
+  els.authPin.addEventListener('input', function(){
+    if (els.authStatus.textContent) showAuthStatus('', 'ok');
+  });
+  els.saveAdminPin.addEventListener('click', function(){ changePin('admin'); });
+  els.saveSubadminPin.addEventListener('click', function(){ changePin('subadmin'); });
+  [els.newAdminPin, els.newSubadminPin].forEach(function(el){
+    el.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter'){
+        ev.preventDefault();
+        changePin(el === els.newAdminPin ? 'admin' : 'subadmin');
+      }
+    });
   });
 
   /* ---------- config panel events ---------- */
@@ -2159,6 +2640,9 @@
   }, 60000);
 
   /* ---------- boot ---------- */
+
+  auth = readStoredAuth();
+  role = auth ? auth.role : '';
 
   if (FORM.viewUrl) els.formLink.href = FORM.viewUrl;
 
