@@ -2001,7 +2001,7 @@
         btn.className = 'admin-toggle';
         btn.textContent = (r === ROLE_SUBADMIN) ? '일반으로 변경' : '부관리자로 지정';
         btn.disabled = roleBusy;
-        btn.setAttribute('aria-label', m + ' 님을 ' + ((r === ROLE_SUBADMIN) ? '일반' : '부관리자') + '으로 변경');
+        btn.setAttribute('aria-label', m + ' 님을 ' + ((r === ROLE_SUBADMIN) ? '일반으로 변경' : '부관리자로 지정'));
         btn.addEventListener('click', function(){
           changeRole(m, (roleOf(m) === ROLE_SUBADMIN) ? ROLE_MEMBER : ROLE_SUBADMIN);
         });
