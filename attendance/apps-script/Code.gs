@@ -24,19 +24,26 @@
  *   A 순번 | B 이름 | C 내용 | D 시작 시간 | E 종료 시간 | F 비고 | G 투자시간(시간)
  *
  * ■ 웹앱과 주고받는 JSON
- *   GET  .../exec                       → { ok, records: [{ no, name, content, start, end, note, hours }], updatedAt }
+ *   GET  .../exec                       → { ok, records: [{ no, name, content, start, end, note, hours }], members: [...], updatedAt }
  *   GET  .../exec?callback=함수이름     → 위 JSON을 JSONP로 감싸서 반환
  *   POST .../exec  (Content-Type: text/plain;charset=utf-8, 본문은 JSON)
  *     { "action": "add", "name": "...", "content": "...", "start": "2026-10-20T16:30", "end": "2026-10-20T18:30", "note": "..." }
  *     { "action": "delete", "name": "...", "content": "...", "start": "2026-10-20T16:30", "end": "2026-10-20T18:30" }
- *     → { ok, records: [...], deleted?: 0|1, error?: "..." }
+ *     { "action": "addMember", "name": "..." }   → 멤버별 요약 시트 합계 행 위에 새 조합원 행 추가
+ *     → { ok, records: [...], members: [...], addedMember?: "...", deleted?: 0|1, error?: "..." }
+ *
+ * ■ 조합원 명단
+ *   "멤버별 요약" 시트 A2:A (합계·빈 칸 제외)를 조합원 명단으로 씁니다.
+ *   시트가 없거나 비어 있으면 DEFAULT_MEMBERS(8명)를 씁니다.
  */
 
 var SHEET_NAME = '출결 및 시간투자';
+var SUMMARY_SHEET_NAME = '멤버별 요약';
 var SHEET_ID = ''; // 스프레드시트에 바인딩(확장 프로그램)해서 쓰면 비워 두세요. 별도 스크립트라면 스프레드시트 ID를 적어 주세요.
 
-var MEMBERS = ['최대용', '채준배', '진선임', '권영래', '예쑤잉', '송현모', '조유란'];
+var DEFAULT_MEMBERS = ['최대용', '채준배', '진선임', '권영래', '예쑤잉', '송현모', '조유란', '신철'];
 var HEADERS = ['순번', '이름', '내용', '시작 시간', '종료 시간', '비고', '투자시간(시간)'];
+var MAX_MEMBER = 20;
 
 var MAX_CONTENT = 80;
 var MAX_NOTE = 200;
@@ -51,6 +58,7 @@ function doGet(e) {
     return respond_({
       ok: true,
       records: records,
+      members: getMembers_(),
       updatedAt: new Date().toISOString()
     }, e);
   } catch (err) {
@@ -67,13 +75,23 @@ function doPost(e) {
     var body = parseBody_(e);
     var action = String(body.action == null ? '' : body.action).trim().toLowerCase();
 
-    if (action !== 'add' && action !== 'delete' && action !== 'update') {
-      return respond_({ ok: false, error: '알 수 없는 요청이에요. (action: add, update 또는 delete)' }, e);
+    if (action !== 'add' && action !== 'delete' && action !== 'update' && action !== 'addmember') {
+      return respond_({ ok: false, error: '알 수 없는 요청이에요. (action: add, update, delete 또는 addMember)' }, e);
     }
 
     hasLock = lock.tryLock(20000);
     if (!hasLock) {
       return respond_({ ok: false, error: '다른 조합원이 저장 중이에요. 잠시 후 다시 시도해 주세요.' }, e);
+    }
+
+    if (action === 'addmember') {
+      var addedMember = addMember_(body);
+      return respond_({
+        ok: true,
+        addedMember: addedMember,
+        members: getMembers_(),
+        records: readRecords_()
+      }, e);
     }
 
     var sheet = getSheet_();
@@ -249,6 +267,115 @@ function sheetTimezone_() {
   return Session.getScriptTimeZone() || 'Asia/Seoul';
 }
 
+/* ============================== 조합원 명단 ============================== */
+
+/** "멤버별 요약" 시트 A2:A에서 조합원 이름을 읽는다. (합계·빈 칸 제외, 없거나 비면 기본 8명) */
+function getMembers_() {
+  try {
+    var ss = getSpreadsheet_();
+    var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);
+    if (!sheet) return DEFAULT_MEMBERS.slice();
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) return DEFAULT_MEMBERS.slice();
+    var values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    var out = [];
+    for (var i = 0; i < values.length; i++) {
+      var name = clean_(values[i][0]);
+      if (!name || name === '합계' || name === '이름') continue;
+      if (out.indexOf(name) === -1) out.push(name);
+    }
+    return out.length ? out : DEFAULT_MEMBERS.slice();
+  } catch (err) {
+    return DEFAULT_MEMBERS.slice();
+  }
+}
+
+/** "멤버별 요약" 시트를 찾고, 없으면 머리글과 함께 만든다. */
+function getSummarySheet_() {
+  var ss = getSpreadsheet_();
+  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SUMMARY_SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, 3).setValues([['이름', '참여 횟수', '총 투자시간(시간)']])
+      .setFontWeight('bold')
+      .setBackground('#1F2937')
+      .setFontColor('#FFFFFF');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/** 새 조합원을 "멤버별 요약" 시트 합계 행 바로 위에 추가하고 합계 범위를 넓힌다. */
+function addMember_(body) {
+  var name = clean_(body && body.name);
+  if (!name) {
+    throw new Error('추가할 조합원 이름을 입력해 주세요.');
+  }
+  if (/[\r\n]/.test(name)) {
+    throw new Error('조합원 이름에는 줄바꿈을 넣을 수 없어요.');
+  }
+  if (name.length > MAX_MEMBER) {
+    throw new Error('조합원 이름은 ' + MAX_MEMBER + '자까지 입력할 수 있어요.');
+  }
+  if (name === '합계' || name === '이름') {
+    throw new Error('사용할 수 없는 이름이에요.');
+  }
+  var members = getMembers_();
+  if (members.indexOf(name) !== -1) {
+    throw new Error('이미 등록된 조합원이에요: ' + name);
+  }
+
+  var summary = getSummarySheet_();
+  var lastRow = summary.getLastRow();
+  var totalRow = -1;
+  if (lastRow >= 1) {
+    var colA = summary.getRange(1, 1, lastRow, 1).getValues();
+    for (var i = 0; i < colA.length; i++) {
+      if (clean_(colA[i][0]) === '합계') { totalRow = i + 1; break; }
+    }
+  }
+
+  var insertRow;
+  if (totalRow === -1) {
+    // 합계 행이 없으면 마지막 행 뒤에 추가한다.
+    insertRow = lastRow + 1;
+  } else {
+    insertRow = totalRow;
+    summary.insertRowBefore(insertRow);
+  }
+
+  // 기존 조합원 행(바로 위 행)의 서식을 새 행에 맞춘다.
+  if (insertRow > 2) {
+    summary.getRange(insertRow - 1, 1, 1, 3).copyTo(
+      summary.getRange(insertRow, 1, 1, 3),
+      SpreadsheetApp.CopyPasteType.PASTE_FORMAT,
+      false
+    );
+  }
+
+  summary.getRange(insertRow, 1, 1, 3).setValues([[
+    name,
+    "=COUNTIF('출결 및 시간투자'!$B$2:$B$1000,A" + insertRow + ")",
+    "=SUMIF('출결 및 시간투자'!$B$2:$B$1000,A" + insertRow + ",'출결 및 시간투자'!$G$2:$G$1000)"
+  ]]);
+
+  // 합계 행의 SUM 범위를 새 조합원 행까지 포함하도록 갱신한다.
+  if (totalRow !== -1) {
+    var totalRowAfter = totalRow + 1;
+    if (clean_(summary.getRange(totalRowAfter, 1).getValue()) === '합계') {
+      var lastMemberRow = totalRowAfter - 1;
+      summary.getRange(totalRowAfter, 2, 1, 2).setValues([[
+        '=SUM(B2:B' + lastMemberRow + ')',
+        '=SUM(C2:C' + lastMemberRow + ')'
+      ]]);
+    }
+  }
+
+  return name;
+}
+
 /* ============================== 읽기 ============================== */
 
 function readRecords_() {
@@ -379,7 +506,8 @@ function normalizeInput_(body) {
 }
 
 function validateRecord_(rec) {
-  if (MEMBERS.indexOf(rec.name) === -1) {
+  var members = getMembers_();
+  if (members.indexOf(rec.name) === -1) {
     throw new Error('조합원 이름을 확인해 주세요.');
   }
   if (!rec.content) {
