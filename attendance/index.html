@@ -235,9 +235,11 @@
     display:inline-flex; flex-direction:column; align-items:flex-start; justify-content:center;
     min-height:48px; padding:6px 12px; border-radius:12px;
     background:var(--fill); color:var(--text);
+    max-width:100%;
     font-size:13.5px; font-weight:700; line-height:1.25; text-align:left;
     transition: transform 120ms ease-out;
   }
+  .qbtn > span{ min-width:0; overflow-wrap:anywhere; }
   .qbtn small{ display:block; font-size:11px; font-weight:500; color:var(--quiet); }
   .qbtn:active{ transform:scale(.97); }
   .qbtn.on{ background:var(--key); color:var(--on-key); }
@@ -616,7 +618,7 @@
   var filterName = '';
   var confirmKey = null;
   var editingEntry = null;
-  var lastPresetIndex = -1;
+  var activeQuickKey = '';
   var pendingOp = false;
   var addingMember = false;
   var deletingKey = null;
@@ -1229,19 +1231,110 @@
     });
   }
 
-  /* ---------- presets ---------- */
+  /* ---------- presets (최근 모임 빠른 입력) ---------- */
 
-  function initPresets(){
-    PRESETS.forEach(function(p, i){
+  var QUICK_LIMIT = 10;
+  var quickItems = [];
+
+  function quickDateKey(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    return m ? (m[1] + '-' + m[2] + '-' + m[3]) : '';
+  }
+
+  function quickDateLabel(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    if (!m) return '';
+    return parseInt(m[2], 10) + '/' + parseInt(m[3], 10);
+  }
+
+  function quickShortLabel(content){
+    var s = String(content || '').trim();
+    var short = s.replace(/^(이랑협동조합|아랑협동조합|이랑)\s*/, '');
+    return short || s;
+  }
+
+  // 고정 프리셋 + 실제 기록을 (날짜, 모임)으로 묶어 최신 날짜순 최대 10개를 만든다.
+  function buildQuickItems(list){
+    var byKey = new Map();
+    var items = [];
+    function addItem(date, content, label, start, end, note, fromPreset){
+      var key = date + '|' + content;
+      var item = byKey.get(key);
+      if (!item){
+        item = {
+          key: key,
+          date: date,
+          dateLabel: quickDateLabel(start),
+          content: content,
+          label: label || quickShortLabel(content),
+          start: start,
+          end: end,
+          note: note || '',
+          fromPreset: !!fromPreset,
+          seq: items.length,
+          recs: []
+        };
+        byKey.set(key, item);
+        items.push(item);
+      }
+      return item;
+    }
+    PRESETS.forEach(function(p){
+      var date = quickDateKey(p.start);
+      var content = String(p.content || '').trim();
+      if (!date || !content) return;
+      addItem(date, content, p.label, p.start, p.end, p.note, true);
+    });
+    (list || []).forEach(function(e){
+      if (!e) return;
+      var date = quickDateKey(e.start);
+      var content = String(e.content || '').trim();
+      if (!date || !content) return;
+      var item = addItem(date, content, '', normalizeDT(e.start), normalizeDT(e.end), e.note || '', false);
+      item.recs.push({ start: normalizeDT(e.start), end: normalizeDT(e.end), note: e.note || '' });
+    });
+    // 기록에서만 온 모임은 가장 많이 쓰인 시간·비고를 대표값으로 삼는다.
+    items.forEach(function(item){
+      if (item.fromPreset || !item.recs.length) return;
+      var counts = new Map();
+      item.recs.forEach(function(r){
+        var k = r.start + '|' + r.end + '|' + r.note;
+        var cur = counts.get(k);
+        if (cur) cur.n++;
+        else counts.set(k, { n: 1, r: r });
+      });
+      var best = null;
+      counts.forEach(function(v){ if (!best || v.n > best.n) best = v; });
+      if (best){
+        item.start = best.r.start;
+        item.end = best.r.end;
+        item.note = best.r.note;
+      }
+    });
+    items.sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      if (a.start !== b.start) return a.start < b.start ? 1 : -1;
+      return a.seq - b.seq;
+    });
+    return items.slice(0, QUICK_LIMIT);
+  }
+
+  function renderQuickPresets(){
+    quickItems = buildQuickItems(records);
+    presetBtns = [];
+    els.quick.replaceChildren();
+    quickItems.forEach(function(item, i){
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'qbtn';
+      b.setAttribute('data-key', item.key);
+      if (activeQuickKey !== '' && item.key === activeQuickKey) b.classList.add('on');
       var l = document.createElement('span');
-      l.textContent = p.label;
+      l.textContent = item.label;
       var d = document.createElement('small');
-      d.textContent = p.date;
+      d.textContent = item.dateLabel;
       b.append(l, d);
-      b.setAttribute('aria-label', p.content + ' (' + p.date + ') 내용과 시간 채우기');
+      b.setAttribute('aria-label', item.content + ' (' + item.dateLabel + ') 내용과 시간 채우기');
       b.addEventListener('click', function(){ applyPreset(i); });
       els.quick.appendChild(b);
       presetBtns.push(b);
@@ -1249,18 +1342,19 @@
   }
 
   function applyPreset(i){
-    var p = PRESETS[i];
+    var p = quickItems[i];
+    if (!p) return;
     els.contentInput.value = p.content;
     els.startInput.value = p.start;
     els.endInput.value = p.end;
     els.noteInput.value = p.note;
-    lastPresetIndex = i;
+    activeQuickKey = p.key;
     updatePresetState();
   }
 
   function updatePresetState(){
-    presetBtns.forEach(function(b, i){
-      b.classList.toggle('on', i === lastPresetIndex);
+    presetBtns.forEach(function(b){
+      b.classList.toggle('on', activeQuickKey !== '' && b.getAttribute('data-key') === activeQuickKey);
     });
   }
 
@@ -1269,7 +1363,7 @@
     els.startInput.value = '';
     els.endInput.value = '';
     els.noteInput.value = '';
-    lastPresetIndex = -1;
+    activeQuickKey = '';
     updatePresetState();
   }
 
@@ -1285,7 +1379,7 @@
     els.startInput.value = normalizeDT(e.start);
     els.endInput.value = normalizeDT(e.end);
     els.noteInput.value = e.note || '';
-    lastPresetIndex = -1;
+    activeQuickKey = '';
     updatePresetState();
     render();
     els.form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1540,6 +1634,7 @@
   function render(){
     renderHero();
     renderChips();
+    renderQuickPresets();
     renderList();
     updateCsv();
     renderPill();
@@ -1940,8 +2035,8 @@
 
   [els.contentInput, els.startInput, els.endInput, els.noteInput].forEach(function(el){
     el.addEventListener('input', function(){
-      if (lastPresetIndex !== -1){
-        lastPresetIndex = -1;
+      if (activeQuickKey !== ''){
+        activeQuickKey = '';
         updatePresetState();
       }
     });
@@ -2065,7 +2160,6 @@
 
   /* ---------- boot ---------- */
 
-  initPresets();
   if (FORM.viewUrl) els.formLink.href = FORM.viewUrl;
 
   var initial = resolveConfig();
