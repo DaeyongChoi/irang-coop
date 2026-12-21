@@ -1959,6 +1959,9 @@
 
   els.memberAddCancel.addEventListener('click', closeMemberAdd);
   els.memberAddSave.addEventListener('click', submitMemberAdd);
+  els.memberAddInput.addEventListener('input', function(){
+    if (els.memberAddStatus.textContent) showMemberAddStatus('', 'ok');
+  });
   els.memberAddInput.addEventListener('keydown', function(ev){
     if (ev.key === 'Enter'){
       ev.preventDefault();
