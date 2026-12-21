@@ -205,6 +205,28 @@
   .sel-wrap select.control{ padding-right:40px; }
   .sel-chev{ position:absolute; right:12px; top:50%; margin-top:-10px; color:var(--quiet); pointer-events:none; }
 
+  /* ---- member add ---- */
+  .member-add{ margin-top:8px; }
+  .member-add-toggle{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:0 14px; border-radius:12px;
+    background:var(--fill); color:var(--text);
+    font-size:13.5px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .member-add-toggle:active{ transform:scale(.97); }
+  .member-add-panel{ margin-top:8px; }
+  .member-add-panel[hidden]{ display:none; }
+  .member-add-row{ display:flex; gap:8px; align-items:stretch; }
+  .member-add-row .control{ flex:1; min-width:0; }
+  .member-add-row .btn-a{ flex:none; min-height:48px; }
+  .member-add-foot{ display:flex; justify-content:flex-end; margin-top:6px; }
+  .member-add-cancel{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:36px; padding:0 10px; border-radius:10px;
+    color:var(--quiet); font-size:13px; font-weight:600;
+  }
+
   .quick-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:14px; }
   .quick-head .lab{ margin:0; }
   .quick-hint{ font-size:12px; color:var(--faint); white-space:nowrap; }
@@ -368,7 +390,7 @@
       <span class="pill" id="mode-pill"><span class="dot"></span><span id="pill-text">이 브라우저 저장 모드 · 공유 시트 연동 가능</span></span>
     </div>
     <div class="hero-big"><span id="total-hours">0</span><span class="hero-unit">시간</span></div>
-    <div class="hero-sub">참여 <b id="total-count">0</b>회 · <b id="total-members">7</b>명 중 <b id="active-members">0</b>명 기록</div>
+    <div class="hero-sub">참여 <b id="total-count">0</b>회 · <b id="total-members">8</b>명 중 <b id="active-members">0</b>명 기록</div>
   </section>
 
   <div class="chips-wrap">
@@ -383,7 +405,7 @@
       <svg class="icon cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
     </summary>
     <div class="cfg-body">
-      <p class="cfg-help">Google Sheets와 연결하면 조합원 7명이 <b>같은 목록</b>을 보고 함께 추가·삭제할 수 있어요. 연결하지 않아도 기록은 이 브라우저에 저장되고, 구글 폼으로 제출됩니다.</p>
+      <p class="cfg-help">Google Sheets와 연결하면 조합원 모두가 <b>같은 목록</b>을 보고 함께 추가·삭제할 수 있어요. 연결하지 않아도 기록은 이 브라우저에 저장되고, 구글 폼으로 제출됩니다.</p>
       <label class="field" style="margin-top:12px">
         <span class="lab">Apps Script 웹 앱 URL</span>
         <input id="api-input" class="control" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
@@ -425,10 +447,25 @@
               <option value="예쑤잉">예쑤잉</option>
               <option value="송현모">송현모</option>
               <option value="조유란">조유란</option>
+              <option value="신철">신철</option>
             </select>
             <svg class="icon sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </span>
         </label>
+
+        <div class="member-add">
+          <button type="button" class="member-add-toggle" id="member-add-btn" aria-expanded="false" aria-controls="member-add-panel">+ 조합원 추가</button>
+          <div class="member-add-panel" id="member-add-panel" hidden>
+            <div class="member-add-row">
+              <input id="member-add-input" class="control" type="text" placeholder="새 조합원 이름" maxlength="20" autocomplete="off" aria-label="새 조합원 이름">
+              <button type="button" class="btn-a" id="member-add-save">추가</button>
+            </div>
+            <div class="member-add-foot">
+              <button type="button" class="member-add-cancel" id="member-add-cancel">취소</button>
+            </div>
+            <p class="status" id="member-add-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
 
         <div class="quick-head">
           <span class="lab" id="quick-label">모임 빠른 입력</span>
@@ -505,7 +542,9 @@
 (function(){
   'use strict';
 
-  var MEMBERS = ['최대용','채준배','진선임','권영래','예쑤잉','송현모','조유란'];
+  var DEFAULT_MEMBERS = ['최대용','채준배','진선임','권영래','예쑤잉','송현모','조유란','신철'];
+  var MEMBERS = DEFAULT_MEMBERS.slice();
+  var LOCAL_MEMBERS_KEY = 'irang_members_v1';
   var PREFIX = 'irang_entry_v1_';
   var SEED_FLAG = 'irang_seeded_v2';
   var SEED_FLAG_V1 = 'irang_seeded_v1';
@@ -545,6 +584,12 @@
     form: $('entry-form'),
     formTitle: $('form-title'),
     memberSelect: $('f-name'),
+    memberAddBtn: $('member-add-btn'),
+    memberAddPanel: $('member-add-panel'),
+    memberAddInput: $('member-add-input'),
+    memberAddSave: $('member-add-save'),
+    memberAddCancel: $('member-add-cancel'),
+    memberAddStatus: $('member-add-status'),
     contentInput: $('f-content'),
     startInput: $('f-start'),
     endInput: $('f-end'),
@@ -573,6 +618,7 @@
   var editingEntry = null;
   var lastPresetIndex = -1;
   var pendingOp = false;
+  var addingMember = false;
   var deletingKey = null;
   var syncing = false;
   var loadSeq = 0;
@@ -839,7 +885,7 @@
       var slim = list.map(function(e){
         return { no: e.no || 0, name: e.name, content: e.content, start: e.start, end: e.end, note: e.note || '' };
       });
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), records: slim }));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), records: slim, members: MEMBERS }));
     } catch (err) {}
   }
 
@@ -850,6 +896,7 @@
       var parsed = JSON.parse(raw);
       if (!parsed || !Array.isArray(parsed.records)) return [];
       lastSyncAt = parsed.at ? new Date(parsed.at) : null;
+      if (Array.isArray(parsed.members) && parsed.members.length) setMembers(parsed.members);
       var list = normalizeShared(parsed.records);
       fromCache = list.length > 0;
       return list;
@@ -988,13 +1035,176 @@
     return b;
   }
 
-  function initChips(){
+  function rebuildChips(){
+    els.chips.replaceChildren();
+    chipByMember = new Map();
     chipAll = makeChip('', '전체');
     els.chips.appendChild(chipAll);
     MEMBERS.forEach(function(m){
       var c = makeChip(m, m);
       chipByMember.set(m, c);
       els.chips.appendChild(c);
+    });
+    if (filterName && MEMBERS.indexOf(filterName) === -1) filterName = '';
+  }
+
+  function normalizeMembers(list){
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function(m){
+      var s = String(m == null ? '' : m).trim();
+      if (!s || s === '합계' || s === '이름') return;
+      if (out.indexOf(s) === -1) out.push(s);
+    });
+    return out;
+  }
+
+  function renderMemberOptions(){
+    var current = els.memberSelect.value;
+    els.memberSelect.replaceChildren();
+    MEMBERS.forEach(function(m){
+      var o = document.createElement('option');
+      o.value = m;
+      o.textContent = m;
+      els.memberSelect.appendChild(o);
+    });
+    if (editingEntry && MEMBERS.indexOf(editingEntry.name) !== -1){
+      els.memberSelect.value = editingEntry.name;
+    } else if (current && MEMBERS.indexOf(current) !== -1){
+      els.memberSelect.value = current;
+    } else if (filterName && MEMBERS.indexOf(filterName) !== -1){
+      els.memberSelect.value = filterName;
+    }
+  }
+
+  function setMembers(list){
+    var next = normalizeMembers(list);
+    if (!next.length) next = DEFAULT_MEMBERS.slice();
+    MEMBERS = next;
+    renderMemberOptions();
+    rebuildChips();
+  }
+
+  function readLocalMembers(){
+    try {
+      var raw = localStorage.getItem(LOCAL_MEMBERS_KEY);
+      if (!raw) return [];
+      return normalizeMembers(JSON.parse(raw));
+    } catch (err) { return []; }
+  }
+
+  function saveLocalMembers(){
+    try {
+      var added = MEMBERS.filter(function(m){ return DEFAULT_MEMBERS.indexOf(m) === -1; });
+      localStorage.setItem(LOCAL_MEMBERS_KEY, JSON.stringify(added));
+    } catch (err) {}
+  }
+
+  function mergeLocalMembers(){
+    var list = DEFAULT_MEMBERS.slice();
+    readLocalMembers().forEach(function(m){
+      if (list.indexOf(m) === -1) list.push(m);
+    });
+    return list;
+  }
+
+  function showMemberAddStatus(msg, kind){
+    els.memberAddStatus.textContent = msg || '';
+    els.memberAddStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
+  }
+
+  function openMemberAdd(){
+    els.memberAddPanel.hidden = false;
+    els.memberAddBtn.setAttribute('aria-expanded', 'true');
+    els.memberAddInput.value = '';
+    showMemberAddStatus('', 'ok');
+    els.memberAddInput.focus();
+  }
+
+  function closeMemberAdd(){
+    els.memberAddPanel.hidden = true;
+    els.memberAddBtn.setAttribute('aria-expanded', 'false');
+    els.memberAddInput.value = '';
+    showMemberAddStatus('', 'ok');
+  }
+
+  function finishAddMember(ok, errMsg, name, res){
+    addingMember = false;
+    els.memberAddSave.disabled = false;
+    els.memberAddSave.textContent = '추가';
+    if (!ok){
+      showMemberAddStatus(errMsg || '조합원을 추가하지 못했어요.', 'err');
+      return;
+    }
+    if (res && Array.isArray(res.members) && res.members.length){
+      setMembers(res.members);
+    } else {
+      setMembers(MEMBERS.concat([name]));
+    }
+    if (res && Array.isArray(res.records)){
+      try { applyServerRecords(res.records); } catch (err) {}
+    }
+    els.memberSelect.value = name;
+    filterName = '';
+    closeMemberAdd();
+    render();
+    showStatus(name + ' 님을 조합원으로 추가했어요.', 'ok');
+  }
+
+  function submitMemberAdd(){
+    if (addingMember) return;
+    var name = els.memberAddInput.value.trim();
+    if (!name){
+      showMemberAddStatus('추가할 조합원 이름을 입력해 주세요.', 'err');
+      els.memberAddInput.focus();
+      return;
+    }
+    if (name.length > 20){
+      showMemberAddStatus('조합원 이름은 20자까지 입력할 수 있어요.', 'err');
+      els.memberAddInput.focus();
+      return;
+    }
+    if (name === '합계' || name === '이름'){
+      showMemberAddStatus('사용할 수 없는 이름이에요.', 'err');
+      return;
+    }
+    if (MEMBERS.indexOf(name) !== -1){
+      showMemberAddStatus('이미 등록된 조합원이에요.', 'err');
+      return;
+    }
+
+    if (mode === 'local'){
+      setMembers(MEMBERS.concat([name]));
+      saveLocalMembers();
+      els.memberSelect.value = name;
+      filterName = '';
+      closeMemberAdd();
+      render();
+      showStatus(name + ' 님을 조합원으로 추가했어요.', 'ok');
+      return;
+    }
+
+    addingMember = true;
+    els.memberAddSave.disabled = true;
+    els.memberAddSave.textContent = '추가 중…';
+    apiPost({ action: 'addMember', name: name }).then(function(res){
+      if (!res || !res.ok){
+        var err = new Error((res && res.error) || '조합원을 추가하지 못했어요.');
+        err.business = true;
+        throw err;
+      }
+      if (!Array.isArray(res.members)) throw new Error('공유 시트 응답에 조합원 목록이 없어요.');
+      finishAddMember(true, null, name, res);
+    }).catch(function(err){
+      if (err && err.business){ finishAddMember(false, friendlyError(err), name, null); return; }
+      return apiGetFrom(apiUrl).then(function(res2){
+        if (res2 && res2.ok && Array.isArray(res2.members) && res2.members.indexOf(name) !== -1){
+          finishAddMember(true, null, name, res2);
+          return;
+        }
+        finishAddMember(false, friendlyError(err), name, null);
+      }).catch(function(){
+        finishAddMember(false, friendlyError(err), name, null);
+      });
     });
   }
 
@@ -1398,11 +1608,13 @@
     lastSyncAt = null;
     syncing = false;
     if (mode === 'shared'){
+      setMembers(DEFAULT_MEMBERS.slice());
       records = loadCache();
       render();
       loadShared(opts);
     } else {
       seedIfNeeded();
+      setMembers(mergeLocalMembers());
       records = localEntries();
       render();
       if (opts && opts.onDone) opts.onDone(false);
@@ -1435,6 +1647,7 @@
       if (lastSyncAt && lastSyncAt.getTime() > requestTime.getTime()) return; // 저장 응답이 더 최신
       if (!res || !res.ok) throw new Error((res && res.error) || '공유 시트가 알 수 없는 응답을 보냈어요.');
       if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
+      if (Array.isArray(res.members) && res.members.length) setMembers(res.members);
       records = normalizeShared(res.records);
       fromCache = false;
       syncState = 'ok';
@@ -1739,6 +1952,20 @@
     loadShared();
   });
 
+  els.memberAddBtn.addEventListener('click', function(){
+    if (els.memberAddPanel.hidden) openMemberAdd();
+    else closeMemberAdd();
+  });
+
+  els.memberAddCancel.addEventListener('click', closeMemberAdd);
+  els.memberAddSave.addEventListener('click', submitMemberAdd);
+  els.memberAddInput.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){
+      ev.preventDefault();
+      submitMemberAdd();
+    }
+  });
+
   /* ---------- config panel events ---------- */
 
   els.cfgSave.addEventListener('click', function(){
@@ -1835,7 +2062,6 @@
 
   /* ---------- boot ---------- */
 
-  initChips();
   initPresets();
   if (FORM.viewUrl) els.formLink.href = FORM.viewUrl;
 
