@@ -17,7 +17,7 @@
  *   이 브라우저 목록 + 구글 폼 중앙 제출 모드로 동작합니다.
  */
 window.IRANG_CONFIG = {
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycby_rpgTpr6KTPqOQ0rD5TnFpwxyztRZvfeQ8h_-4vxpEgbrS7x2iYqPwlhzm6QbDAsYng/exec",
 
   formActionUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfxVJSyn3Ztfe0tR5H-wDSeQpDBu1mzCshPM7LWvl6zoWRtKw/formResponse",
   formViewUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfxVJSyn3Ztfe0tR5H-wDSeQpDBu1mzCshPM7LWvl6zoWRtKw/viewform",
