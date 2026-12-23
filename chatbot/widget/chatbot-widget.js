@@ -7,7 +7,7 @@
 
    ▶ 지금은 ENDPOINT 가 비어 있어 '내장 FAQ 간편 안내 모드'로 동작합니다.
      Cloudflare Worker 를 배포한 뒤, 아래 ENDPOINT 한 곳에 Worker 주소만 넣으면
-     (또는 <script data-endpoint="..."> 로 지정하면) 바로 실시간 Gemini AI 상담으로
+     (또는 <script data-endpoint="..."> · window.IRANG_CHATBOT_ENDPOINT 로 지정하면) 바로 실시간 Gemini AI 상담으로
      전환됩니다.  예) 'https://irang-chatbot.<내서브도메인>.workers.dev/api/chat'
 
    ▶ 외부 라이브러리 없음 · 답변은 textContent 로만 그려 안전합니다(XSS 방지).
@@ -229,7 +229,7 @@
     try {
       if (scriptEl && scriptEl.getAttribute) attr = scriptEl.getAttribute('data-endpoint') || '';
     } catch (e) { attr = ''; }
-    var ep = String(attr || ENDPOINT || '').trim();
+    var ep = String(attr || window.IRANG_CHATBOT_ENDPOINT || ENDPOINT || '').trim();
     if (!ep) return '';
     if (!/^(https?:\/\/|\/)/i.test(ep)) {
       try { console.warn('[이랑이랑] ENDPOINT 주소 형식이 올바르지 않아 간편 안내 모드로 동작합니다:', ep); } catch (e2) {}

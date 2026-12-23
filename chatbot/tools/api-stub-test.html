@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 상담 모드 연결 테스트 (모의 응답) | 이랑이랑 상담하기</title>
+
+  <!-- ▼ 위젯 (data-endpoint / window.IRANG_CHATBOT_ENDPOINT 로 Worker 주소를 지정) ▼ -->
+  <link rel="stylesheet" href="../widget/chatbot-widget.css">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: #f4f8f5;
+      color: #16302A;
+      line-height: 1.6;
+      padding: 24px 18px 140px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; color: #2D8A4E; }
+    h1 { margin: 6px 0 8px; font-size: 1.55rem; letter-spacing: -0.02em; }
+    p.desc { margin: 0 0 16px; color: #4E6A5E; font-size: 14px; }
+    .panel { background: #fff; border: 1px solid #D9E6DE; border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 8px; font-size: 15px; }
+    .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .modes button {
+      border: 1px solid #BFDCCB; background: #EAF5EE; color: #145A39; font-weight: 700;
+      border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    .modes button.on { background: #1B5E3C; border-color: #1B5E3C; color: #fff; }
+    pre {
+      margin: 10px 0 0; background: #0F2A22; color: #D7EBDF; border-radius: 12px; padding: 12px 14px;
+      font-size: 12px; line-height: 1.55; overflow: auto; max-height: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    a.back { color: #1B5E3C; font-weight: 700; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="tag">API MODE STUB TEST</span>
+    <h1>🤖 AI 상담 모드 연결 테스트 (모의 응답)</h1>
+    <p class="desc">
+      실제 Worker 없이 위젯의 <strong>AI 상담 경로</strong>(ENDPOINT 연결 → POST 요청 → AI 답변 표시 → 오류 시 간편 안내 전환)를 확인하는 개발용 페이지입니다.
+      아래에서 <strong>모의 응답 상태</strong>를 고른 뒤 오른쪽 아래 <strong>💬 이랑이랑 상담하기</strong> 버튼을 눌러 질문해 보세요.
+    </p>
+
+    <div class="panel">
+      <h2>모의 Worker 응답 모드</h2>
+      <div class="modes" id="modes">
+        <button type="button" data-mode="ok" class="on">정상 응답 (200)</button>
+        <button type="button" data-mode="429">속도 제한 (429)</button>
+        <button type="button" data-mode="busy">AI 바쁨 (503)</button>
+        <button type="button" data-mode="network">네트워크 오류</button>
+      </div>
+      <pre id="callLog">아직 요청 기록이 없어요. 챗봇에 질문을 보내면 여기에 요청 본문이 표시됩니다.</pre>
+    </div>
+
+    <p><a class="back" href="../demo.html">← 데모 페이지(간편 안내 모드)로 돌아가기</a></p>
+  </div>
+
+  <!-- 1) 모의 fetch: 실제 네트워크 대신 정해진 응답을 돌려줍니다 -->
+  <script>
+    window.__stubMode = 'ok';
+    window.__calls = [];
+    window.IRANG_CHATBOT_ENDPOINT = 'https://irang-chatbot.example.workers.dev/api/chat';
+
+    (function () {
+      var modes = document.getElementById('modes');
+      var logEl = document.getElementById('callLog');
+
+      function renderLog() {
+        if (!logEl) return;
+        if (!window.__calls.length) return;
+        var last = window.__calls[window.__calls.length - 1];
+        var pretty = { url: last.url, method: last.method, body: null, totalCalls: window.__calls.length };
+        try { pretty.body = JSON.parse(last.body); } catch (e) { pretty.body = last.body; }
+        logEl.textContent = JSON.stringify(pretty, null, 2);
+      }
+
+      modes.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-mode]');
+        if (!btn) return;
+        window.__stubMode = btn.getAttribute('data-mode');
+        var all = modes.querySelectorAll('button');
+        for (var i = 0; i < all.length; i++) all[i].className = all[i] === btn ? 'on' : '';
+      });
+
+      window.fetch = function (url, opts) {
+        opts = opts || {};
+        window.__calls.push({ url: String(url), method: opts.method || 'GET', body: opts.body || '' });
+        setTimeout(renderLog, 0);
+
+        var mode = window.__stubMode || 'ok';
+        if (mode === 'network') {
+          return Promise.reject(new TypeError('Failed to fetch (모의 네트워크 오류)'));
+        }
+        if (mode === '429') {
+          return Promise.resolve(new Response(JSON.stringify({
+            ok: false, error: 'RATE_LIMITED', message: '질문이 너무 빨리 많아졌어요. 약 1분 후에 다시 시도해 주세요.'
+          }), { status: 429, headers: { 'Content-Type': 'application/json' } }));
+        }
+        if (mode === 'busy') {
+          return Promise.resolve(new Response(JSON.stringify({
+            ok: false, error: 'AI_BUSY', message: '지금 AI 상담 요청이 많아 잠시 답변이 어려워요. 1~2분 후에 다시 시도해 주세요.'
+          }), { status: 503, headers: { 'Content-Type': 'application/json' } }));
+        }
+
+        var body = {};
+        try { body = JSON.parse(opts.body || '{}'); } catch (e) { body = {}; }
+        var turns = Array.isArray(body.history) ? body.history.length : 0;
+        var reply =
+          '[모의 AI 응답] "' + (body.message || '') + '" 질문을 받았어요.\n' +
+          '창립총회는 2026년 12월 30일(수) 오후 2시~3시, 경기도 광명시 오리로 645 마주센터 3층 회의룸에서 열려요.\n' +
+          '함께 보낸 이전 대화: ' + turns + '건 · 자세한 안내는 https://irangcoop.kr/#contact 에서 확인하세요.';
+        return Promise.resolve(new Response(JSON.stringify({
+          ok: true, reply: reply, model: 'gemini-2.5-flash',
+          usage: { promptTokens: 120, outputTokens: 40, totalTokens: 160 }
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      };
+    })();
+  </script>
+
+  <!-- 2) 위젯: 이번에는 실제 Worker 주소 대신 위의 모의 fetch가 응답 -->
+  <script src="../widget/chatbot-widget.js" defer></script>
+</body>
+</html>

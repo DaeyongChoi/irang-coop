@@ -12,6 +12,8 @@
 | `widget/chatbot-widget.js` | 프런트엔드 위젯 — 플로팅 버튼·대화창·빠른 질문·바로가기, `ENDPOINT` 빈값이면 내장 FAQ 모드 |
 | `widget/chatbot-widget.css` | 위젯 스타일 (에메랄드 `#1B5E3C`·민트, 모바일 390px 대응) |
 | `demo.html` | 로컬 미리보기용 데모 페이지 |
+| `tools/mobile-preview.html` | 데모 페이지를 390×844px 폰 프레임 안에 띄우는 모바일 미리보기 |
+| `tools/api-stub-test.html` | 모의 Worker 응답으로 AI 상담 경로(ENDPOINT·오류 폴백)를 확인하는 개발용 테스트 페이지 |
 
 ## 로컬 미리보기
 
@@ -22,6 +24,8 @@ python3 -m http.server 8000
 ```
 
 `http://localhost:*` 는 Worker CORS에서도 항상 허용됩니다.
+- 모바일 390px: `http://localhost:8000/chatbot/tools/mobile-preview.html`
+- AI 상담 경로(모의 응답): `http://localhost:8000/chatbot/tools/api-stub-test.html`
 
 ## 배포·적용 순서 (요약)
 
@@ -41,5 +45,5 @@ python3 -m http.server 8000
 
 - 안내 사실(일정·조합원·사업·문의처): `worker.js` 의 `SYSTEM_PROMPT` 와 `widget/chatbot-widget.js` 의 `FAQ_ITEMS`
 - 모델 바꾸기: `wrangler.toml` `[vars]` `GEMINI_MODEL` (기본 `gemini-2.5-flash`, 대체 모델 `GEMINI_FALLBACK_MODELS`)
-- 위젯 주소 연결: `widget/chatbot-widget.js` 맨 위 `ENDPOINT` (또는 `<script data-endpoint="…">`)
+- 위젯 주소 연결: `widget/chatbot-widget.js` 맨 위 `ENDPOINT` (또는 `<script data-endpoint="…">`, `window.IRANG_CHATBOT_ENDPOINT` 로도 지정 가능)
 - 허용 도메인: `wrangler.toml` `ALLOWED_ORIGINS`

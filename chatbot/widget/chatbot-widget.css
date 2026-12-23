@@ -446,22 +446,17 @@ body.notice-modal-open .irang-chat-panel {
 }
 
 .irang-chat-quick {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  padding: 9px 12px 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.irang-chat-quick::-webkit-scrollbar {
-  display: none;
+  padding: 9px 12px 2px;
 }
 
 .irang-chat-chip {
-  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
   margin: 0;
-  padding: 7px 12px;
+  padding: 7px 8px;
   border: 1px solid #BFDCCB;
   border-radius: 999px;
   background: var(--ic-mint);
@@ -471,6 +466,9 @@ body.notice-modal-open .irang-chat-panel {
   letter-spacing: -0.01em;
   line-height: 1.2;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.12s ease;
   -webkit-tap-highlight-color: transparent;
