@@ -253,7 +253,7 @@
           '<h2 class="irang-chat-title" id="irangChatTitle">이랑이랑 상담하기</h2>' +
           '<p class="irang-chat-sub">' +
             '<span class="irang-chat-mode" id="irangChatMode">간편 안내</span>' +
-            '<span class="irang-chat-sub-text">(가칭)이랑협동조합 AI 도우미</span>' +
+            '<span class="irang-chat-sub-text">이랑협동조합 안내 도우미</span>' +
           '</p>' +
         '</div>' +
         '<button type="button" class="irang-chat-iconbtn" data-chat-reset aria-label="대화 새로 시작" title="새 대화">&#8635;</button>' +
@@ -268,7 +268,7 @@
         '</div>' +
         '<form class="irang-chat-form" id="irangChatForm" autocomplete="off" novalidate>' +
           '<textarea class="irang-chat-input" id="irangChatInput" rows="1" maxlength="' + CONFIG.MAX_INPUT_CHARS + '" ' +
-            'placeholder="궁금한 것을 물어보세요 (예: 창립총회 언제예요?)" aria-label="질문 입력" enterkeyhint="send"></textarea>' +
+            'placeholder="궁금한 것을 물어보세요" aria-label="질문 입력" enterkeyhint="send"></textarea>' +
           '<button type="submit" class="irang-chat-send" id="irangChatSend" aria-label="질문 보내기" title="보내기" disabled>' +
             '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
               '<line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>' +
