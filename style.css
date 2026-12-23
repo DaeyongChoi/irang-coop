@@ -1553,6 +1553,10 @@ ul, ol {
 body.notice-modal-open {
   overflow: hidden;
 }
+/* 공고 팝업이 열려 있는 동안에는 문의 안내 토스트가 팝업 위로 비쳐 보이지 않게 한다 */
+body.notice-modal-open .toast-box {
+  visibility: hidden;
+}
 .notice-modal {
   position: fixed;
   inset: 0;
