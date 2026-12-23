@@ -1080,6 +1080,53 @@ ul, ol {
   line-height: 1.55;
 }
 
+/* 조합원 가입 신청서 바로가기 CTA (조합원 안내 섹션 하단) */
+.coop-join-cta {
+  margin-top: 22px;
+  background: #FFFFFF;
+  border: 1.5px solid #CFE3D6;
+  border-radius: var(--radius-lg);
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.coop-join-cta-text strong {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #143524;
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+}
+
+.coop-join-cta-text p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.coop-join-cta-btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .coop-join-cta {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 20px 18px;
+  }
+  .coop-join-cta-btn {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
 /* ==========================================================================
    Contact & Form Section
    ========================================================================== */

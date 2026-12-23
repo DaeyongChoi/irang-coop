@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>(가칭)이랑협동조합 조합원 가입 신청서 | 이랑협동조합</title>
+  <meta name="description" content="(가칭)이랑협동조합 조합원 가입 신청서 — 온라인으로 조합원 가입을 신청해 주세요. 접수 후 이사회 승인 및 출자금 납입 안내를 드립니다.">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ============================================================
+       조합원 가입 신청서 (/join/) — 전용 스타일
+       브랜드 톤: 에메랄드 #1B5E3C · 민트 계열 · 깔끔한 카드 폼
+       ============================================================ */
+    :root {
+      --join-emerald: #1B5E3C;
+      --join-emerald-dark: #14472D;
+      --join-emerald-2: #2D8A4E;
+      --join-mint: #EAF5EE;
+      --join-mint-2: #D7EBDD;
+      --join-line: #D9E6DE;
+      --join-ink: #16302A;
+      --join-muted: #4E6A5E;
+    }
+
+    .join-page {
+      background: linear-gradient(180deg, #F1F8F3 0%, #FBFBFA 360px);
+    }
+
+    /* ---------- 헤더 ---------- */
+    .join-header .header-inner { gap: 16px; }
+    .join-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--join-emerald);
+      background: #FFFFFF;
+      border: 1.5px solid #BFD9C8;
+      border-radius: 999px;
+      padding: 8px 16px;
+      white-space: nowrap;
+      transition: all var(--trans-fast);
+    }
+    .join-home-link:hover {
+      background: var(--join-emerald);
+      border-color: var(--join-emerald);
+      color: #FFFFFF;
+    }
+
+    /* ---------- 히어로 ---------- */
+    .join-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(120deg, #14472D 0%, #1B5E3C 46%, #2D8A4E 100%);
+      color: #FFFFFF;
+      padding: 46px 0 56px;
+    }
+    .join-hero::after {
+      content: '';
+      position: absolute;
+      right: -90px;
+      top: -110px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+    }
+    .join-hero .container { position: relative; z-index: 1; }
+    .join-hero-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #C8F0D6;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 5px 13px;
+      margin-bottom: 14px;
+    }
+    .join-hero h1 {
+      font-size: clamp(1.55rem, 3.4vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .join-hero h1 span { color: #B4EFC8; }
+    .join-hero p {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 740px;
+    }
+
+    /* ---------- 본문 레이아웃 ---------- */
+    .join-main { padding: 36px 0 72px; }
+    .join-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 26px;
+      align-items: start;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .join-card {
+      background: #FFFFFF;
+      border: 1px solid var(--join-line);
+      border-radius: 20px;
+      padding: 32px 30px 30px;
+      box-shadow: 0 12px 32px -14px rgba(15, 60, 35, 0.22);
+    }
+    .join-card-head { margin-bottom: 22px; }
+    .join-card-head h2 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--join-ink);
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .join-card-head h2 .leaf { font-size: 1.2rem; }
+    .join-card-head p {
+      font-size: 0.86rem;
+      color: var(--join-muted);
+      line-height: 1.6;
+    }
+
+    .join-form .form-label,
+    .join-form legend.form-label { margin-bottom: 7px; }
+    .req { color: #DC2626; margin-left: 3px; font-weight: 800; }
+    .opt { color: #7B9487; font-weight: 600; font-size: 0.78rem; margin-left: 4px; }
+
+    .join-form .form-control {
+      background: #FAFDFB;
+      border: 1.5px solid var(--join-line);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .join-form .form-control:focus {
+      background: #FFFFFF;
+      border-color: var(--join-emerald-2);
+      box-shadow: 0 0 0 3px rgba(27, 94, 60, 0.14);
+    }
+    .join-form textarea.form-control { resize: vertical; min-height: 96px; line-height: 1.6; }
+
+    fieldset { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--join-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* 조합원 유형 카드형 라디오 */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .type-option { position: relative; display: block; cursor: pointer; }
+    .type-option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+    }
+    .type-card {
+      display: block;
+      height: 100%;
+      border: 1.5px solid var(--join-line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #FAFDFB;
+      transition: all var(--trans-fast);
+    }
+    .type-option:hover .type-card { border-color: #9CC9AE; }
+    .type-option input:checked + .type-card {
+      border-color: var(--join-emerald);
+      background: var(--join-mint);
+      box-shadow: 0 0 0 3px rgba(27, 94, 60, 0.12);
+    }
+    .type-option input:focus-visible + .type-card {
+      outline: 2px solid var(--join-emerald);
+      outline-offset: 2px;
+    }
+    .type-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #123524;
+      line-height: 1.4;
+    }
+    .type-name::before {
+      content: '';
+      flex: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #A9C7B5;
+      background: #FFFFFF;
+      box-sizing: border-box;
+      transition: all var(--trans-fast);
+    }
+    .type-option input:checked + .type-card .type-name::before {
+      border: 4px solid var(--join-emerald);
+    }
+    .type-desc {
+      display: block;
+      font-size: 0.77rem;
+      color: #4B6357;
+      line-height: 1.5;
+      margin-top: 3px;
+      padding-left: 20px;
+    }
+
+    /* 관심·활동 분야 체크박스 */
+    .check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1.5px solid var(--join-line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: #FAFDFB;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #254436;
+      cursor: pointer;
+      transition: all var(--trans-fast);
+      user-select: none;
+    }
+    .check-pill input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--join-emerald);
+      cursor: pointer;
+    }
+    .check-pill:hover { border-color: #9CC9AE; }
+    .check-pill:has(input:checked) {
+      border-color: var(--join-emerald);
+      background: var(--join-mint);
+      color: #123524;
+    }
+    .check-pill input:focus-visible { outline: 2px solid var(--join-emerald); outline-offset: 2px; }
+
+    /* 출자좌수 */
+    .shares-row { display: flex; align-items: center; gap: 10px; }
+    .shares-row .form-control { max-width: 150px; text-align: center; font-weight: 800; font-size: 1.02rem; }
+    .shares-unit { font-weight: 700; color: var(--join-ink); font-size: 0.92rem; }
+
+    /* 개인정보 안내 */
+    .privacy-box {
+      background: #F6FAF7;
+      border: 1px solid var(--join-line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      line-height: 1.68;
+      color: #395246;
+      margin-bottom: 12px;
+    }
+    .privacy-box strong {
+      display: block;
+      font-size: 0.85rem;
+      color: #173B29;
+      margin-bottom: 4px;
+    }
+    .privacy-box li { position: relative; padding-left: 10px; }
+    .privacy-box li::before { content: '·'; position: absolute; left: 0; font-weight: 800; }
+
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: #F2FAF5;
+      border: 1.5px solid #C7E2D1;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .agree-row input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      flex: none;
+      accent-color: var(--join-emerald);
+      cursor: pointer;
+    }
+    .agree-row label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #16382A;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+    .agree-row label .req { margin-left: 2px; }
+
+    .join-form .btn-submit {
+      background: linear-gradient(135deg, #1B5E3C 0%, #2D8A4E 100%);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px -6px rgba(27, 94, 60, 0.45);
+    }
+    .join-form .btn-submit:hover { background: linear-gradient(135deg, #14472D 0%, #237040 100%); }
+    .join-form .btn-submit:disabled { opacity: 0.7; cursor: wait; box-shadow: none; }
+
+    /* ---------- 접수 완료 카드 ---------- */
+    .join-done { text-align: center; padding: 10px 4px 6px; }
+    .done-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #E3F5EA;
+      color: #1B5E3C;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+    .done-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #143524;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .done-desc {
+      font-size: 0.9rem;
+      color: var(--join-muted);
+      line-height: 1.65;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .done-summary {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      text-align: left;
+      max-width: 400px;
+      margin: 18px auto 22px;
+      background: #F6FAF7;
+      border: 1px solid var(--join-line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 0.9rem;
+    }
+    .done-summary dt { font-weight: 700; color: #587466; white-space: nowrap; }
+    .done-summary dd { font-weight: 800; color: #143524; margin: 0; }
+    .done-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .done-actions .btn-primary,
+    .done-actions .btn-secondary {
+      justify-content: center;
+      width: 100%;
+      border-radius: 12px;
+    }
+    .done-actions .btn-secondary { cursor: pointer; }
+
+    /* ---------- 사이드 안내 ---------- */
+    .join-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: calc(var(--header-height) + 16px);
+    }
+    .aside-card {
+      background: #FFFFFF;
+      border: 1px solid var(--join-line);
+      border-radius: 16px;
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .aside-card h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #173B29;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .steps-list li {
+      display: flex;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: #395246;
+      line-height: 1.55;
+      padding: 8px 0;
+      border-bottom: 1px dashed #E1EEE7;
+    }
+    .steps-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .step-num {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--join-mint);
+      color: var(--join-emerald);
+      font-weight: 800;
+      font-size: 0.74rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .steps-list strong { display: block; color: #173B29; font-size: 0.85rem; }
+    .aside-contact p { font-size: 0.83rem; color: #395246; line-height: 1.75; }
+    .aside-contact a { color: var(--join-emerald); font-weight: 700; }
+    .aside-contact a:hover { text-decoration: underline; }
+
+    .join-footer { padding: 28px 0 26px; font-size: 0.82rem; }
+    .join-footer .footer-bottom { border-top: 0; padding: 0; margin: 0; }
+
+    /* ---------- 반응형 ---------- */
+    @media (max-width: 900px) {
+      .join-layout { grid-template-columns: 1fr; }
+      .join-aside { position: static; }
+    }
+    @media (max-width: 560px) {
+      .join-hero { padding: 32px 0 38px; }
+      .join-hero p { font-size: 0.92rem; }
+      .join-main { padding: 22px 0 50px; }
+      .join-card { padding: 24px 18px 22px; border-radius: 16px; }
+      .join-card-head h2 { font-size: 1.16rem; }
+      .type-grid { grid-template-columns: 1fr; }
+      .join-home-link { padding: 7px 12px; font-size: 0.82rem; }
+      .join-header .brand-logo-img { height: 36px; }
+      .join-header .brand-name { font-size: 1.1rem; }
+      .check-pill { font-size: 0.82rem; padding: 8px 12px; }
+      .shares-row .form-control { max-width: 120px; }
+      .join-footer .footer-bottom { flex-direction: column; align-items: flex-start; gap: 4px; }
+    }
+  </style>
+</head>
+<body class="join-page">
+
+  <!-- ==================== Header ==================== -->
+  <header class="site-header join-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="../" class="brand-logo" aria-label="이랑협동조합 홈">
+        <img src="../logo.png" alt="이랑협동조합 공식 로고" class="brand-logo-img" onerror="this.style.display='none';">
+        <div class="brand-text-wrap">
+          <span class="brand-name">이랑협동조합</span>
+          <span class="brand-sub">세대를 잇고, 배움을 나누며, 함께 성장하는 공동체</span>
+        </div>
+      </a>
+      <a href="../" class="join-home-link">← 홈으로</a>
+    </div>
+  </header>
+
+  <!-- ==================== Hero ==================== -->
+  <section class="join-hero">
+    <div class="container">
+      <span class="join-hero-tag">JOIN OUR COOPERATIVE</span>
+      <h1>(가칭)이랑협동조합<br><span>조합원 가입 신청서</span></h1>
+      <p>
+        함께 배우고 나누며 성장할 조합원을 모십니다. 아래 신청서를 작성해 제출하시면 접수 후
+        이사회 승인 및 출자금 납입 안내를 순차적으로 드립니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== Main ==================== -->
+  <main class="join-main">
+    <div class="container">
+      <div class="join-layout">
+
+        <!-- Form / Done Card -->
+        <section class="join-card" aria-label="조합원 가입 신청서">
+          <div class="join-card-head" id="joinFormHead">
+            <h2><span class="leaf" aria-hidden="true">🌱</span> 조합원 가입 신청서 작성</h2>
+            <p><span class="req">*</span> 표시는 필수 입력 항목입니다. 작성하신 내용은 조합원 가입 심사와 안내 목적으로만 사용됩니다.</p>
+          </div>
+
+          <form id="joinForm" class="join-form" onsubmit="event.preventDefault(); handleJoinSubmit();" novalidate>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="joinName" class="form-label">성명<span class="req">*</span></label>
+                <input type="text" id="joinName" class="form-control" placeholder="홍길동" autocomplete="name" maxlength="40" required>
+              </div>
+              <div class="form-group">
+                <label for="joinBirth" class="form-label">생년월일<span class="req">*</span></label>
+                <input type="date" id="joinBirth" class="form-control" autocomplete="bday" required>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="joinPhone" class="form-label">연락처<span class="req">*</span></label>
+                <input type="tel" id="joinPhone" class="form-control" placeholder="010-0000-0000" autocomplete="tel" inputmode="tel" maxlength="20" required>
+              </div>
+              <div class="form-group">
+                <label for="joinEmail" class="form-label">이메일<span class="opt">(선택)</span></label>
+                <input type="email" id="joinEmail" class="form-control" placeholder="example@domain.com" autocomplete="email" maxlength="120">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="joinAddress" class="form-label">주소<span class="req">*</span></label>
+              <input type="text" id="joinAddress" class="form-control" placeholder="경기도 광명시 하안로 000, 000동 000호" autocomplete="street-address" maxlength="200" required>
+              <p class="form-hint">조합 운영 및 우편 안내에 사용됩니다. 시·구·동까지만 적어 주셔도 됩니다.</p>
+            </div>
+
+            <fieldset>
+              <legend class="form-label">조합원 유형<span class="req">*</span></legend>
+              <div class="type-grid">
+                <label class="type-option">
+                  <input type="radio" name="joinType" value="생산자(강사/전문가)" required>
+                  <span class="type-card">
+                    <span class="type-name">생산자(강사/전문가)</span>
+                    <span class="type-desc">강의·콘텐츠·기획·개발 등 전문 재화나 용역을 제공하는 조합원</span>
+                  </span>
+                </label>
+                <label class="type-option">
+                  <input type="radio" name="joinType" value="소비자">
+                  <span class="type-card">
+                    <span class="type-name">소비자</span>
+                    <span class="type-desc">교육·미디어·상품을 이용하고 조합 활동에 함께 참여하는 조합원</span>
+                  </span>
+                </label>
+                <label class="type-option">
+                  <input type="radio" name="joinType" value="직원">
+                  <span class="type-card">
+                    <span class="type-name">직원</span>
+                    <span class="type-desc">조합의 교육·미디어·행정 등 실무를 맡는 조합원</span>
+                  </span>
+                </label>
+                <label class="type-option">
+                  <input type="radio" name="joinType" value="후원">
+                  <span class="type-card">
+                    <span class="type-name">후원</span>
+                    <span class="type-desc">자금·시설·전문 지식 등으로 조합의 설립과 사업을 후원하는 조합원</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-group">
+              <label for="joinShares" class="form-label">희망 출자좌수<span class="req">*</span></label>
+              <div class="shares-row">
+                <input type="number" id="joinShares" class="form-control" value="1" min="1" max="1000" step="1" inputmode="numeric" required>
+                <span class="shares-unit">좌</span>
+              </div>
+              <p class="form-hint">※ 1좌당 금액은 창립총회 및 정관 확정 후 별도 안내해 드립니다. (희망 수량이며, 최종 출자좌수는 승인 과정에서 안내드립니다.)</p>
+            </div>
+
+            <fieldset>
+              <legend class="form-label">관심·활동 분야<span class="opt">(복수 선택 가능)</span></legend>
+              <div class="check-grid">
+                <label class="check-pill"><input type="checkbox" name="joinInterests" value="AI·시니어 교육"> AI·시니어 교육</label>
+                <label class="check-pill"><input type="checkbox" name="joinInterests" value="강사 활동"> 강사 활동</label>
+                <label class="check-pill"><input type="checkbox" name="joinInterests" value="홍보·콘텐츠"> 홍보·콘텐츠</label>
+                <label class="check-pill"><input type="checkbox" name="joinInterests" value="행정·기획"> 행정·기획</label>
+                <label class="check-pill"><input type="checkbox" name="joinInterests" value="후원·기타"> 후원·기타</label>
+              </div>
+            </fieldset>
+
+            <div class="form-group">
+              <label for="joinMotivation" class="form-label">가입 동기 및 한마디<span class="opt">(선택)</span></label>
+              <textarea id="joinMotivation" class="form-control" rows="3" maxlength="1000" placeholder="이랑협동조합에 함께하고 싶은 마음이나 하고 싶은 활동을 자유롭게 적어 주세요."></textarea>
+            </div>
+
+            <fieldset>
+              <legend class="form-label">개인정보 수집·이용 동의<span class="req">*</span></legend>
+              <div class="privacy-box">
+                <strong>개인정보 수집·이용 안내</strong>
+                <ul>
+                  <li>수집 항목: 성명, 생년월일, 연락처, 이메일, 주소</li>
+                  <li>수집·이용 목적: (가칭)이랑협동조합 조합원 가입 심사(이사회 승인), 출자금 납입 및 조합 운영·활동 안내</li>
+                  <li>보유 및 이용 기간: 가입 심사 완료 후 조합원 자격 유지 기간 동안 보관 (관련 법령에 따른 보관 기간 포함)</li>
+                  <li>동의를 거부할 권리가 있으며, 동의하지 않으실 경우 조합원 가입 신청이 제한될 수 있습니다.</li>
+                </ul>
+              </div>
+              <div class="agree-row">
+                <input type="checkbox" id="joinAgree" required>
+                <label for="joinAgree">위 개인정보 수집·이용 내용을 확인하였으며 이에 동의합니다.<span class="req">*</span></label>
+              </div>
+            </fieldset>
+
+            <!-- 스팸 방지용 허니팟 (사람에게는 보이지 않는 칸) -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="joinWebsite">웹사이트</label>
+              <input type="text" id="joinWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn-submit" id="joinSubmitBtn">조합원 가입 신청하기</button>
+            <p class="form-status" id="joinStatus" role="status" aria-live="polite" hidden></p>
+          </form>
+
+          <!-- 접수 완료 카드 -->
+          <section id="joinDone" class="join-done" aria-live="polite" hidden>
+            <div class="done-icon" aria-hidden="true">✓</div>
+            <h2 class="done-title">조합원 가입 신청이 접수되었습니다</h2>
+            <p class="done-desc">
+              신청해 주셔서 감사합니다. 접수 내역을 확인한 뒤 이사회 승인 및 출자금 납입 안내를
+              연락처로 순차 안내해 드리겠습니다.
+            </p>
+            <dl class="done-summary">
+              <dt>신청자명</dt>
+              <dd id="doneName">—</dd>
+              <dt>조합원 유형</dt>
+              <dd id="doneType">—</dd>
+              <dt>희망 출자좌수</dt>
+              <dd id="doneShares">—</dd>
+            </dl>
+            <div class="done-actions">
+              <a href="../" class="btn-primary">홈으로 돌아가기</a>
+              <button type="button" class="btn-secondary" id="joinAgainBtn">새 신청서 작성하기</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- Aside -->
+        <aside class="join-aside" aria-label="가입 절차 및 문의 안내">
+          <div class="aside-card">
+            <h3>📋 가입 절차</h3>
+            <ol class="steps-list">
+              <li><span class="step-num">1</span><div><strong>온라인 신청서 제출</strong>지금 이 페이지에서 작성·제출</div></li>
+              <li><span class="step-num">2</span><div><strong>이사회 승인</strong>신청 내용 확인 후 승인 안내</div></li>
+              <li><span class="step-num">3</span><div><strong>출자금 납입 안내</strong>확정된 출자좌수·금액 안내 후 납입</div></li>
+              <li><span class="step-num">4</span><div><strong>조합원 등록</strong>조합원으로 참여 시작</div></li>
+            </ol>
+          </div>
+          <div class="aside-card aside-contact">
+            <h3>💬 문의 안내</h3>
+            <p>
+              신청서 작성이 어려우시거나 궁금한 점이 있으면 편하게 연락 주세요.<br>
+              전화 <a href="tel:010-7556-0189">010-7556-0189</a><br>
+              이메일 <a href="mailto:cdaeyong@gmail.com">cdaeyong@gmail.com</a>
+            </p>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="site-footer join-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2026 이랑협동조합. All Rights Reserved.</p>
+        <p>상호: 이랑협동조합 | 대표자: 최대용 | 대표전화: 010-7556-0189 | 이메일: cdaeyong@gmail.com</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 조합원 가입 신청서 → Apps Script 웹 앱(.../exec) POST
+    //   → 구글 시트 "조합원가입" 탭에 1행 추가 + cdaeyong@gmail.com 알림 메일
+    //   ※ 문의접수 신청서(script.js 의 INQUIRY_ENDPOINT)와 같은 웹 앱 배포 URL 을 사용합니다.
+    (function () {
+      var JOIN_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxzVKbaPTI9lo3Bj5DNi_8a8NK93HQRlCzdasq_sKBoBrKByUHozoA3fdT_N3Q1cZK2/exec';
+      var JOIN_TIMEOUT_MS = 20000;
+
+      function byId(id) { return document.getElementById(id); }
+
+      function joinSetStatus(kind, message, withContact) {
+        var box = byId('joinStatus');
+        if (!box) return;
+        box.textContent = message || '';
+        box.className = 'form-status' + (kind === 'error' ? ' is-error' : (kind === 'ok' ? ' is-ok' : ''));
+        if (withContact) {
+          box.appendChild(document.createTextNode(' 대표 직통 '));
+          var tel = document.createElement('a');
+          tel.href = 'tel:010-7556-0189';
+          tel.textContent = '010-7556-0189';
+          box.appendChild(tel);
+          box.appendChild(document.createTextNode(', 이메일 '));
+          var mail = document.createElement('a');
+          mail.href = 'mailto:cdaeyong@gmail.com';
+          mail.textContent = 'cdaeyong@gmail.com';
+          box.appendChild(mail);
+          box.appendChild(document.createTextNode(' 으로도 신청 내용을 보내 주세요.'));
+        }
+        box.hidden = !message;
+      }
+
+      function selectedType() {
+        var checked = document.querySelector('input[name="joinType"]:checked');
+        return checked ? checked.value : '';
+      }
+
+      function selectedInterests() {
+        var nodes = document.querySelectorAll('input[name="joinInterests"]:checked');
+        var out = [];
+        for (var i = 0; i < nodes.length; i++) out.push(nodes[i].value);
+        return out;
+      }
+
+      function showDone(name, memberType, shares) {
+        var form = byId('joinForm');
+        var done = byId('joinDone');
+        var head = byId('joinFormHead');
+        if (!form || !done) return;
+        byId('doneName').textContent = name;
+        byId('doneType').textContent = memberType;
+        byId('doneShares').textContent = shares + '좌';
+        if (head) head.hidden = true;
+        form.hidden = true;
+        done.hidden = false;
+        try { done.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { done.scrollIntoView(); }
+      }
+
+      window.handleJoinSubmit = function () {
+        var form = byId('joinForm');
+        var btn = byId('joinSubmitBtn');
+        if (!form || !btn || btn.disabled) return;
+
+        var nameEl = byId('joinName');
+        var birthEl = byId('joinBirth');
+        var phoneEl = byId('joinPhone');
+        var emailEl = byId('joinEmail');
+        var addressEl = byId('joinAddress');
+        var sharesEl = byId('joinShares');
+        var motivationEl = byId('joinMotivation');
+        var agreeEl = byId('joinAgree');
+        var hpEl = byId('joinWebsite');
+
+        var name = nameEl.value.trim();
+        var birth = birthEl.value.trim();
+        var phone = phoneEl.value.trim();
+        var email = emailEl.value.trim();
+        var address = addressEl.value.trim();
+        var memberType = selectedType();
+        var shares = String(sharesEl.value || '').trim();
+        var motivation = motivationEl.value.trim();
+        var agree = !!agreeEl.checked;
+
+        if (!name) { alert('성명을 입력해 주세요.'); nameEl.focus(); return; }
+        if (!birth) { alert('생년월일을 입력해 주세요.'); birthEl.focus(); return; }
+        if (!phone) { alert('연락처를 입력해 주세요.'); phoneEl.focus(); return; }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('이메일 주소 형식을 확인해 주세요.'); emailEl.focus(); return; }
+        if (!address) { alert('주소를 입력해 주세요.'); addressEl.focus(); return; }
+        if (!memberType) {
+          alert('조합원 유형을 선택해 주세요.');
+          var firstType = document.querySelector('input[name="joinType"]');
+          if (firstType) firstType.focus();
+          return;
+        }
+        if (!/^\d+$/.test(shares) || Number(shares) < 1 || Number(shares) > 1000) {
+          alert('희망 출자좌수는 1좌 이상의 숫자로 입력해 주세요.');
+          sharesEl.focus();
+          return;
+        }
+        if (!agree) { alert('개인정보 수집·이용에 동의해 주세요.'); agreeEl.focus(); return; }
+
+        var payload = {
+          action: 'join',
+          name: name,
+          birth: birth,
+          phone: phone,
+          email: email,
+          address: address,
+          memberType: memberType,
+          shares: shares,
+          interests: selectedInterests(),
+          motivation: motivation,
+          agree: true,
+          website: hpEl ? hpEl.value : '',
+          page: window.location.href,
+          submittedAt: new Date().toISOString()
+        };
+
+        var originalLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '전송 중... 잠시만 기다려 주세요';
+        joinSetStatus('', '', false);
+
+        var controller = (typeof AbortController === 'function') ? new AbortController() : null;
+        var timeoutId = setTimeout(function () { if (controller) controller.abort(); }, JOIN_TIMEOUT_MS);
+
+        var url = JOIN_ENDPOINT + (JOIN_ENDPOINT.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+        var opts = {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        };
+        if (controller) opts.signal = controller.signal;
+
+        fetch(url, opts).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        }).then(function (txt) {
+          var data = null;
+          try { data = JSON.parse(txt); } catch (e) {}
+          if (!data || !data.ok) throw new Error((data && data.error) || '접수 응답을 확인하지 못했습니다.');
+          form.reset();
+          showDone(name, memberType, shares);
+        }).catch(function (err) {
+          var raw = err && err.message ? String(err.message) : '';
+          var isTimeout = err && (err.name === 'AbortError' || /timeout|aborted/i.test(raw));
+          var isNetwork = !raw || /^(HTTP \d+|Failed to fetch|Load failed|NetworkError|접수 응답을 확인하지 못했습니다\.)/i.test(raw);
+          if (isTimeout) {
+            joinSetStatus('error', '응답이 늦어져 전송을 확인하지 못했습니다. 잠시 후 다시 시도해 주시거나,', true);
+          } else if (isNetwork) {
+            joinSetStatus('error', '전송 중 문제가 발생했습니다. 잠시 후 다시 시도해 주시거나,', true);
+          } else {
+            joinSetStatus('error', raw + ' 다시 시도해 주시거나,', true);
+          }
+        }).then(function () {
+          clearTimeout(timeoutId);
+          btn.disabled = false;
+          btn.textContent = originalLabel;
+        });
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var again = byId('joinAgainBtn');
+        if (again) {
+          again.addEventListener('click', function () {
+            var form = byId('joinForm');
+            var done = byId('joinDone');
+            var head = byId('joinFormHead');
+            form.reset();
+            byId('joinShares').value = '1';
+            done.hidden = true;
+            if (head) head.hidden = false;
+            form.hidden = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
