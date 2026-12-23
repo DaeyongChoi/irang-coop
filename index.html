@@ -7,7 +7,7 @@
   <meta name="description" content="시니어 문화·여가·디지털 교육 전문, 신중년 인생 2막 설계 및 창직·창업, 부설 인터넷신문 '이랑뉴스'와 IT 마케팅 솔루션을 함께하는 다중이해관계자 협동조합입니다.">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* 데스크톱 헤더: 출결·시간관리 메뉴가 추가되어도 내비게이션이 한 줄로 유지되도록 간격을 조정 */
+    /* 데스크톱 헤더: 조합원 가입 메뉴가 추가되어도 내비게이션이 한 줄로 유지되도록 간격을 조정 */
     @media (min-width: 1240px) {
       .brand-sub { white-space: nowrap; }
       .nav-links { gap: 12px; }
@@ -16,11 +16,19 @@
       .btn-cta { white-space: nowrap; }
     }
     @media (min-width: 769px) and (max-width: 1239px) {
-      .nav-links { gap: 14px; }
-      .nav-link { font-size: 0.86rem; }
-      .desktop-nav { gap: 14px; }
-      .btn-cta { padding: 8px 14px; font-size: 0.84rem; white-space: nowrap; }
+      .brand-sub { display: none; }
+      .nav-links { gap: 10px; }
+      .nav-link { font-size: 0.8rem; white-space: nowrap; }
+      .desktop-nav { gap: 10px; }
+      .btn-cta { padding: 7px 12px; font-size: 0.8rem; white-space: nowrap; }
       .btn-cta svg { flex-shrink: 0; }
+    }
+    @media (min-width: 769px) and (max-width: 980px) {
+      .nav-links { gap: 7px; }
+      .nav-link { font-size: 0.75rem; }
+      .desktop-nav { gap: 8px; }
+      .btn-cta { padding: 6px 10px; font-size: 0.75rem; }
+      .btn-cta svg { display: none; }
     }
   </style>
 </head>
