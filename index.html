@@ -95,6 +95,27 @@
     </div>
   </aside>
 
+  <!-- ==================== Founding Assembly Notice Banner (창립총회 공고 배너) ==================== -->
+  <section class="notice-banner" id="founding-notice" aria-label="창립총회 공고">
+    <div class="container notice-banner-inner">
+      <div class="notice-banner-text">
+        <span class="notice-banner-badge">공고</span>
+        <div class="notice-banner-copy">
+          <strong class="notice-banner-title">(가칭)이랑협동조합 창립총회 개최 공고</strong>
+          <p class="notice-banner-meta">
+            <span data-notice-field="meetingDate">2026. 12. 30 (수요일) 오후 14시~15시</span>
+            <span class="notice-banner-sep">·</span>
+            <span data-notice-field="meetingPlace">경기도 광명시 오리로 645, 마주센터 3층 회의룸</span>
+          </p>
+        </div>
+      </div>
+      <button type="button" class="notice-open-btn" data-notice-open>
+        창립총회 공고 보기
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  </section>
+
   <!-- ==================== Hero Section ==================== -->
   <section class="hero-section" id="hero">
     <div class="container">
@@ -665,6 +686,7 @@
               <li><a href="#instructor">강사파견 센터</a></li>
               <li><a href="#media-tech">이랑뉴스 & IT솔루션</a></li>
               <li><a href="#coop-member">조합원 참여</a></li>
+              <li><a href="#founding-notice" data-notice-open>창립총회 공고</a></li>
               <li><a href="attendance/">조합원 출결·시간관리</a></li>
             </ul>
           </div>
@@ -698,6 +720,89 @@
     <span id="toastMsg">문의가 정상적으로 접수되었습니다. 최대용 대표가 신속히 연락드리겠습니다!</span>
   </div>
 
+  <!-- ==================== Founding Assembly Notice Modal (창립총회 공고 팝업) ==================== -->
+  <!-- 공고일 등 문구는 notice.js 맨 위 NOTICE_CONFIG 한 곳에서 관리합니다. -->
+  <div class="notice-modal" id="foundingNoticeModal" role="dialog" aria-modal="true" aria-labelledby="foundingNoticeTitle" hidden>
+    <div class="notice-modal-backdrop" data-notice-close></div>
+    <div class="notice-modal-dialog" role="document">
+      <div class="notice-modal-head">
+        <span class="notice-modal-badge">창립총회 공고</span>
+        <button type="button" class="notice-modal-x" data-notice-close aria-label="창립총회 공고 팝업 닫기">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="notice-modal-body" id="foundingNoticeBody">
+        <h2 class="notice-title" id="foundingNoticeTitle">(가칭)이랑협동조합 창립총회 개최 공고</h2>
+        <p class="notice-lead">이랑협동조합 창립총회를 다음과 같이 개최하오니 협동조합 설립에 참여하실 분은 빠짐없이 참여해 주시기 바랍니다.</p>
+
+        <ul class="notice-list">
+          <li class="notice-item notice-item--key">
+            <h3><span class="notice-num" aria-hidden="true">1</span>일시</h3>
+            <p data-notice-field="meetingDate">2026. 12. 30 (수요일) 오후 14시~15시</p>
+          </li>
+          <li class="notice-item notice-item--key">
+            <h3><span class="notice-num" aria-hidden="true">2</span>장소</h3>
+            <p data-notice-field="meetingPlace">경기도 광명시 오리로 645, 마주센터 3층 회의룸</p>
+          </li>
+          <li class="notice-item">
+            <h3><span class="notice-num" aria-hidden="true">3</span>조합원 자격요건</h3>
+            <ul class="notice-sublist">
+              <li><span class="notice-han">가.</span><span>조합의 설립목적에 동의하는 자</span></li>
+              <li><span class="notice-han">나.</span><span>정관 제10조에 따른 조합원의 자격을 갖춘 자</span></li>
+            </ul>
+          </li>
+          <li class="notice-item">
+            <h3><span class="notice-num" aria-hidden="true">4</span>의결 사항</h3>
+            <ul class="notice-sublist">
+              <li><span class="notice-han">가.</span><span>정관 확정</span></li>
+              <li><span class="notice-han">나.</span><span>사업계획 및 예산 확정</span></li>
+              <li><span class="notice-han">다.</span><span>임원 선출</span></li>
+              <li><span class="notice-han">라.</span><span>설립 경비 등 기타 설립에 필요한 사항</span></li>
+            </ul>
+          </li>
+        </ul>
+
+        <p class="notice-date">공고일 : <span data-notice-field="noticeDate">2026. 12. 22.</span></p>
+
+        <div class="notice-sign">
+          <span class="notice-sign-org">(가칭)이랑협동조합</span>
+          <span class="notice-sign-name">발기인 대표 최 대 용</span>
+        </div>
+
+        <div class="notice-original">
+          <button type="button" class="notice-original-toggle" id="noticeOriginalToggle" aria-expanded="false" aria-controls="noticeOriginalPanel">
+            <span class="notice-original-toggle-label">원본 공고문 이미지 보기</span>
+            <span class="notice-toggle-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="notice-original-panel" id="noticeOriginalPanel" hidden>
+            <button type="button" class="notice-original-thumb" id="noticeOriginalZoom" aria-label="원본 공고문 이미지 크게 보기">
+              <img src="assets/founding-assembly-notice-2026.jpg" alt="(가칭)이랑협동조합 창립총회 개최 공고 원본 문서 사진" loading="lazy">
+            </button>
+            <p class="notice-original-hint">이미지를 누르면 크게 볼 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice-modal-foot">
+        <label class="notice-today" for="noticeHideToday">
+          <input type="checkbox" id="noticeHideToday">
+          <span>오늘 하루 보지 않기</span>
+        </label>
+        <button type="button" class="notice-close-btn" data-notice-close>닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 원본 공고문 확대 보기 -->
+  <div class="notice-lightbox" id="noticeLightbox" hidden>
+    <img src="assets/founding-assembly-notice-2026.jpg" alt="(가칭)이랑협동조합 창립총회 개최 공고 원본 문서 확대 이미지">
+    <button type="button" class="notice-lightbox-close" id="noticeLightboxClose" aria-label="확대 이미지 닫기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+
   <script src="script.js"></script>
+  <script src="notice.js"></script>
 </body>
 </html>
