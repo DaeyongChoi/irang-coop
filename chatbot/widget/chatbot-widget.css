@@ -1,0 +1,691 @@
+/* ==========================================================================
+   「이랑이랑 상담하기」 챗봇 위젯 스타일 — (가칭)이랑협동조합 (irangcoop.kr)
+   --------------------------------------------------------------------------
+   · 브랜드 톤: 에메랄드 #1B5E3C · 민트 #EAF5EE (조합원 가입 신청서 페이지와 동일)
+   · 모든 선택자는 .irang-chat- 로 시작해 기존 홈페이지 스타일과 충돌하지 않습니다.
+   · z-index 1500: 사이트 헤더(1000)·맨위로(999) 위, 창립총회 팝업(2000)·토스트(3000) 아래
+   ========================================================================== */
+
+.irang-chat-root {
+  --ic-emerald: #1B5E3C;
+  --ic-emerald-dark: #14472D;
+  --ic-emerald-2: #2D8A4E;
+  --ic-mint: #EAF5EE;
+  --ic-mint-2: #D7EBDD;
+  --ic-line: #D9E6DE;
+  --ic-ink: #16302A;
+  --ic-muted: #4E6A5E;
+  --ic-soft: #8AA297;
+  --ic-white: #FFFFFF;
+  --ic-shadow: 0 18px 44px -14px rgba(16, 48, 40, 0.32), 0 4px 14px rgba(16, 48, 40, 0.10);
+  font-family: inherit;
+  color: var(--ic-ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.irang-chat-root,
+.irang-chat-root *,
+.irang-chat-root *::before,
+.irang-chat-root *::after {
+  box-sizing: border-box;
+}
+
+.irang-chat-root button,
+.irang-chat-root textarea,
+.irang-chat-root input {
+  font-family: inherit;
+}
+
+.irang-chat-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   플로팅 버튼 — 💬 이랑이랑 상담하기
+   (우측 하단 '맨 위로' 버튼(48px, right 24px)과 겹치지 않게 그 왼쪽에 둡니다)
+   -------------------------------------------------------------------------- */
+.irang-chat-launcher {
+  position: fixed;
+  right: 84px;
+  bottom: 24px;
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 20px 0 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #14472D 0%, #1B5E3C 46%, #2D8A4E 100%);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -10px rgba(20, 71, 45, 0.62), 0 2px 6px rgba(20, 71, 45, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, visibility 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.irang-chat-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -10px rgba(20, 71, 45, 0.66), 0 4px 10px rgba(20, 71, 45, 0.24);
+}
+
+.irang-chat-launcher:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.irang-chat-launcher:focus-visible {
+  outline: 3px solid #7FD4A0;
+  outline-offset: 3px;
+}
+
+.irang-chat-launcher-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.irang-chat-launcher-label {
+  display: inline-block;
+}
+
+/* 대화창이 열려 있으면 플로팅 버튼은 잠시 숨김 */
+.irang-chat-root.is-open .irang-chat-launcher {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+/* 창립총회 공고 팝업이 떠 있는 동안에는 팝업 뒤로 숨김 (사이트 토스트와 같은 방식) */
+body.notice-modal-open .irang-chat-launcher,
+body.notice-modal-open .irang-chat-panel {
+  visibility: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   대화창 패널
+   -------------------------------------------------------------------------- */
+.irang-chat-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  width: min(392px, calc(100vw - 32px));
+  height: min(640px, calc(100vh - 48px));
+  height: min(640px, calc(100dvh - 48px));
+  margin: 0;
+  padding: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--ic-line);
+  border-radius: 22px;
+  box-shadow: var(--ic-shadow);
+  overflow: hidden;
+  transform-origin: 100% 100%;
+  animation: irang-chat-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-align: left;
+}
+
+.irang-chat-panel[hidden] {
+  display: none !important;
+}
+
+@keyframes irang-chat-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- 헤더 ---------- */
+.irang-chat-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 10px 13px 15px;
+  background: linear-gradient(120deg, #14472D 0%, #1B5E3C 48%, #2D8A4E 100%);
+  color: #FFFFFF;
+}
+
+.irang-chat-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.irang-chat-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.irang-chat-title {
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.irang-chat-sub {
+  margin: 3px 0 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: #C8F0D6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.irang-chat-mode {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.irang-chat-mode::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8CF0AE;
+}
+
+.irang-chat-mode--api::before {
+  background: #FFE28A;
+}
+
+.irang-chat-sub-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.irang-chat-iconbtn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #EAF7EE;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.irang-chat-iconbtn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.irang-chat-iconbtn:focus-visible {
+  outline: 2px solid #B4EFC8;
+  outline-offset: 1px;
+}
+
+/* ---------- 대화 내용 ---------- */
+.irang-chat-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 13px 12px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(180, 239, 200, 0.20), rgba(180, 239, 200, 0) 42%),
+    linear-gradient(180deg, #F3FAF6 0%, #FFFFFF 140px);
+  scrollbar-width: thin;
+  scrollbar-color: #C7DCCF transparent;
+}
+
+.irang-chat-log::-webkit-scrollbar {
+  width: 6px;
+}
+
+.irang-chat-log::-webkit-scrollbar-thumb {
+  background: #C7DCCF;
+  border-radius: 999px;
+}
+
+.irang-chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: 100%;
+  animation: irang-chat-in 0.2s ease-out;
+}
+
+@keyframes irang-chat-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.irang-chat-row--user {
+  justify-content: flex-end;
+}
+
+.irang-chat-mini-avatar {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: var(--ic-mint);
+  border: 1px solid var(--ic-mint-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.irang-chat-bubble {
+  max-width: 82%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.62;
+  letter-spacing: -0.015em;
+  color: var(--ic-ink);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: left;
+}
+
+.irang-chat-row--bot .irang-chat-bubble {
+  background: #FFFFFF;
+  border: 1px solid var(--ic-line);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 1px 2px rgba(16, 48, 40, 0.05);
+}
+
+.irang-chat-row--user .irang-chat-bubble {
+  background: linear-gradient(135deg, #1B5E3C 0%, #2D8A4E 100%);
+  border: 1px solid transparent;
+  border-bottom-right-radius: 6px;
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px -4px rgba(20, 71, 45, 0.45);
+}
+
+.irang-chat-bubble a {
+  color: #17633F;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+
+.irang-chat-row--user .irang-chat-bubble a {
+  color: #EAF7EE;
+}
+
+.irang-chat-row--bot .irang-chat-bubble a:hover {
+  color: #0F4A2E;
+}
+
+.irang-chat-stamp {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed #D5E4DA;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ic-muted);
+  white-space: normal;
+}
+
+.irang-chat-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  white-space: normal;
+}
+
+.irang-chat-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--ic-mint);
+  border: 1px solid #BFDCCB;
+  color: #145A39;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.irang-chat-linkbtn:hover {
+  background: var(--ic-mint-2);
+}
+
+/* 답변 준비 중 점 3개 */
+.irang-chat-typing-bubble {
+  padding: 12px 14px;
+}
+
+.irang-chat-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 8px;
+}
+
+.irang-chat-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5FA57E;
+  animation: irang-chat-blink 1.1s infinite ease-in-out;
+}
+
+.irang-chat-typing span:nth-child(2) { animation-delay: 0.16s; }
+.irang-chat-typing span:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes irang-chat-blink {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* ---------- 하단 입력 영역 ---------- */
+.irang-chat-bottom {
+  flex: 0 0 auto;
+  background: #FFFFFF;
+  border-top: 1px solid #E7F0EA;
+}
+
+.irang-chat-quick {
+  display: flex;
+  gap: 6px;
+  padding: 9px 12px 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.irang-chat-quick::-webkit-scrollbar {
+  display: none;
+}
+
+.irang-chat-chip {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid #BFDCCB;
+  border-radius: 999px;
+  background: var(--ic-mint);
+  color: #145A39;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.irang-chat-chip:hover {
+  background: var(--ic-mint-2);
+}
+
+.irang-chat-chip:active {
+  transform: scale(0.97);
+}
+
+.irang-chat-chip:focus-visible {
+  outline: 2px solid var(--ic-emerald-2);
+  outline-offset: 2px;
+}
+
+.irang-chat-chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.irang-chat-shortcuts {
+  display: flex;
+  gap: 6px;
+  padding: 6px 12px 0;
+}
+
+.irang-chat-shortcut {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: #F4FAF6;
+  border: 1px solid var(--ic-line);
+  color: #145A39;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.irang-chat-shortcut:hover {
+  background: var(--ic-mint);
+  border-color: #BFDCCB;
+}
+
+.irang-chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px 0;
+  margin: 0;
+}
+
+.irang-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 110px;
+  margin: 0;
+  padding: 11px 13px;
+  border: 1.5px solid var(--ic-line);
+  border-radius: 14px;
+  background: #FAFDFB;
+  color: var(--ic-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  resize: none;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.irang-chat-input::placeholder {
+  color: var(--ic-soft);
+}
+
+.irang-chat-input:focus {
+  border-color: var(--ic-emerald-2);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(45, 138, 78, 0.14);
+}
+
+.irang-chat-send {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1B5E3C 0%, #2D8A4E 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px -4px rgba(20, 71, 45, 0.5);
+  transition: opacity 0.15s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.irang-chat-send:hover { filter: brightness(1.06); }
+.irang-chat-send:active { transform: scale(0.96); }
+
+.irang-chat-send:focus-visible {
+  outline: 2px solid var(--ic-emerald-2);
+  outline-offset: 2px;
+}
+
+.irang-chat-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+  filter: none;
+}
+
+.irang-chat-note {
+  margin: 0;
+  padding: 7px 14px calc(9px + env(safe-area-inset-bottom, 0px));
+  font-size: 10.5px;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  color: #7B9086;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   모바일 (390px 안팎) — 화면 아래에서 올라오는 넓은 시트 형태
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .irang-chat-launcher {
+    right: 16px;
+    bottom: 84px;
+    height: 50px;
+    padding: 0 17px 0 14px;
+    font-size: 14.5px;
+    gap: 7px;
+  }
+
+  .irang-chat-launcher-icon {
+    font-size: 18px;
+  }
+
+  .irang-chat-panel {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: min(84vh, 680px);
+    height: min(84dvh, 680px);
+    border-radius: 20px;
+  }
+
+  .irang-chat-head {
+    padding: 12px 8px 12px 13px;
+  }
+
+  .irang-chat-bubble {
+    max-width: 84%;
+    font-size: 14px;
+  }
+
+  .irang-chat-log {
+    padding: 14px 11px 10px;
+    gap: 11px;
+  }
+
+  .irang-chat-quick {
+    padding: 8px 10px 2px;
+  }
+
+  .irang-chat-shortcuts {
+    padding: 6px 10px 0;
+  }
+
+  .irang-chat-form {
+    padding: 8px 10px 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .irang-chat-launcher {
+    font-size: 13.5px;
+    padding: 0 14px 0 12px;
+  }
+
+  .irang-chat-title { font-size: 15px; }
+  .irang-chat-bubble { font-size: 13.5px; }
+  .irang-chat-chip { font-size: 12px; padding: 6px 10px; }
+  .irang-chat-shortcut { font-size: 12px; }
+}
+
+/* 움직임을 줄여 달라는 설정을 존중 */
+@media (prefers-reduced-motion: reduce) {
+  .irang-chat-panel,
+  .irang-chat-row,
+  .irang-chat-launcher {
+    animation: none;
+    transition: none;
+  }
+
+  .irang-chat-typing span {
+    animation: none;
+    opacity: 0.7;
+  }
+}

@@ -1,0 +1,27 @@
+# ============================================================================
+#  (가칭)이랑협동조합 「이랑이랑 상담하기」 챗봇 백엔드 — Cloudflare Workers 설정
+# ----------------------------------------------------------------------------
+#  배포 전 준비 (자세한 단계는 downloads/irangcoop-chatbot-2026-12-24/SETUP.md):
+#    1) npx wrangler login
+#    2) npx wrangler secret put GEMINI_API_KEY   ← API 키는 파일에 적지 않습니다
+#    3) npx wrangler deploy
+# ============================================================================
+
+name = "irang-chatbot"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# 사용할 Gemini 모델. 기본은 brief 대로 gemini-2.5-flash.
+# 새 프로젝트에서 404(제공 안 됨)가 나오면 아래 명령으로 이 키가 쓸 수 있는 모델을 확인해
+# 이 값을 바꾸세요:  curl -H "x-goog-api-key: <키>" https://generativelanguage.googleapis.com/v1beta/models
+GEMINI_MODEL = "gemini-2.5-flash"
+
+# 앞 모델이 이 프로젝트에서 제공되지 않거나(404) 할당량이 찼을 때(429) 자동으로 시도할 모델.
+# 쉼표로 구분하며, 빈 문자열("")로 두면 자동 재시도를 끕니다.
+GEMINI_FALLBACK_MODELS = "gemini-flash-latest,gemini-3.5-flash-lite"
+
+# 챗봇을 붙일 수 있는 홈페이지 출처 (CORS 허용 목록, 쉼표 구분).
+# http://localhost:* 와 http://127.0.0.1:* 는 worker.js 에서 항상 허용합니다.
+ALLOWED_ORIGINS = "https://irangcoop.kr,https://www.irangcoop.kr"

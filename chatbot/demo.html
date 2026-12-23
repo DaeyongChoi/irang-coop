@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>「이랑이랑 상담하기」 챗봇 미리보기 | (가칭)이랑협동조합</title>
+  <meta name="description" content="(가칭)이랑협동조합 홈페이지용 '이랑이랑 상담하기' AI 챗봇 위젯 로컬 미리보기 페이지입니다.">
+
+  <!-- ▼ 실제 홈페이지(index.html)에는 이 2줄만 추가하면 됩니다 ▼ -->
+  <link rel="stylesheet" href="widget/chatbot-widget.css">
+  <script src="widget/chatbot-widget.js" defer></script>
+  <!-- ▲ 실제 홈페이지(index.html)에는 이 2줄만 추가하면 됩니다 ▲ -->
+
+  <style>
+    :root {
+      --emerald: #1B5E3C;
+      --emerald-dark: #14472D;
+      --emerald-2: #2D8A4E;
+      --mint: #EAF5EE;
+      --mint-2: #D7EBDD;
+      --line: #D9E6DE;
+      --ink: #16302A;
+      --muted: #4E6A5E;
+      --bg: #FBFBFA;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-x: hidden;
+      padding-bottom: 120px;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    .demo-bar {
+      background: #fff7df;
+      color: #6b4e00;
+      border-bottom: 1px solid #f0e0ae;
+      font-size: 13px;
+      text-align: center;
+      padding: 9px 16px;
+      line-height: 1.5;
+    }
+    .demo-bar strong { font-weight: 800; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 68px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { height: 40px; width: auto; }
+    .brand em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--emerald-2); display: block; line-height: 1.2; }
+    .brand strong { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; }
+    .nav { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .nav a:hover { color: var(--emerald); }
+    .nav .nav-cta {
+      background: var(--emerald);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at 88% 14%, rgba(180, 239, 200, 0.45), rgba(180, 239, 200, 0) 40%),
+        linear-gradient(180deg, #F1F8F3 0%, #FBFBFA 100%);
+      padding: 52px 0 46px;
+      border-bottom: 1px solid #E7F0EA;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 7px 14px; font-size: 13px; font-weight: 700; color: var(--emerald);
+      box-shadow: 0 1px 2px rgba(16, 48, 40, 0.04);
+    }
+    .hero-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-2); display: inline-block; }
+    .hero h1 { margin-top: 18px; font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.32; letter-spacing: -0.03em; font-weight: 800; }
+    .hero h1 .hl { color: var(--emerald); }
+    .hero p.lead { margin-top: 16px; color: var(--muted); font-size: 15.5px; line-height: 1.75; max-width: 620px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 20px; border-radius: 12px; font-size: 14.5px; font-weight: 800; }
+    .btn-primary { background: linear-gradient(135deg, #1B5E3C 0%, #2D8A4E 100%); color: #fff; box-shadow: 0 8px 18px -8px rgba(20, 71, 45, 0.6); }
+    .btn-ghost { background: #fff; border: 1.5px solid #BFD9C8; color: var(--emerald-dark); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 28px; max-width: 560px; }
+    .stat { background: rgba(255, 255, 255, 0.86); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .stat strong { display: block; font-size: 14px; font-weight: 800; color: var(--emerald-dark); }
+    .stat span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
+    .brand-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px;
+      box-shadow: 0 18px 36px -18px rgba(20, 71, 45, 0.28);
+    }
+    .brand-card .bc-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: var(--emerald-2); }
+    .brand-card .bc-emblem {
+      width: 92px; height: 92px; margin: 16px auto 10px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #EAF5EE, #D7EBDD 60%, #C3E2CD);
+      border: 1px solid #BFDCCB; display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+    }
+    .brand-card .bc-logo { margin: 14px auto 4px; height: 84px; width: auto; }
+    .brand-card .bc-slogan { text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .brand-card ul { margin-top: 16px; display: grid; gap: 9px; }
+    .brand-card li { display: flex; gap: 9px; align-items: flex-start; font-size: 13px; color: var(--ink); line-height: 1.5; }
+    .brand-card li b { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; background: var(--mint); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+
+    .section { padding: 46px 0; }
+    .section-head { text-align: center; margin-bottom: 26px; }
+    .section-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: var(--emerald-2); }
+    .section-head h2 { margin-top: 6px; font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -0.03em; }
+    .section-head p { margin-top: 8px; color: var(--muted); font-size: 14.5px; }
+
+    .notice-card {
+      background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--emerald-2);
+      border-radius: 16px; padding: 20px 22px; box-shadow: 0 4px 14px -8px rgba(20, 71, 45, 0.2);
+    }
+    .notice-card h3 { font-size: 16px; font-weight: 800; color: var(--emerald-dark); display: flex; align-items: center; gap: 8px; }
+    .notice-card p { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .notice-card code { background: var(--mint); color: var(--emerald-dark); border-radius: 6px; padding: 1px 6px; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .notice-card .try-list { margin-top: 10px; display: grid; gap: 6px; }
+    .notice-card .try-list li { font-size: 13.5px; color: var(--ink); padding-left: 18px; position: relative; line-height: 1.6; }
+    .notice-card .try-list li::before { content: "✔"; position: absolute; left: 0; color: var(--emerald-2); font-size: 12px; top: 2px; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .card .c-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--mint); display: flex; align-items: center; justify-content: center; font-size: 21px; }
+    .card .c-badge { display: inline-block; margin-top: 14px; font-size: 11px; font-weight: 800; color: var(--emerald); background: var(--mint); border-radius: 999px; padding: 3px 9px; }
+    .card h3 { margin-top: 8px; font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .card p { margin-top: 7px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+    .site-footer { margin-top: 30px; background: var(--emerald-dark); color: #D7EBDF; padding: 26px 0; font-size: 12.5px; line-height: 1.8; }
+    .site-footer strong { color: #fff; font-size: 14px; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 26px; }
+      .brand-card { max-width: 520px; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav { display: none; }
+      .hero { padding: 34px 0 30px; }
+      .hero p.lead { font-size: 14.5px; }
+      .stats { grid-template-columns: 1fr; max-width: 100%; }
+      .stat { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; }
+      .stat span { margin-top: 0; }
+      .section { padding: 34px 0; }
+      .brand-card { padding: 18px; }
+      .btn { padding: 11px 16px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-bar">
+    <strong>미리보기용 데모 페이지</strong>입니다 — 실제 홈페이지(irangcoop.kr)에는 아직 적용되지 않았어요. 오른쪽 아래 <strong>💬 이랑이랑 상담하기</strong> 버튼을 눌러 보세요.
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <img src="../logo.png" alt="이랑협동조합 로고" onerror="this.style.display='none'">
+        <span>
+          <em>IRANG COOPERATIVE</em>
+          <strong>이랑협동조합</strong>
+        </span>
+      </a>
+      <nav class="nav" aria-label="데모 메뉴">
+        <a href="#guide">챗봇 미리보기</a>
+        <a href="#programs">주요 사업</a>
+        <a class="nav-cta" href="https://irangcoop.kr/join/">조합원 가입</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="hero-badge"><i></i>각자도생(各自圖生)을 넘어 가치도생(價値圖生)으로</span>
+          <h1>세대를 잇고, 배움을 나누며<br><span class="hl">신중년과 시니어의 삶</span>에<br>새로운 가치를 더합니다</h1>
+          <p class="lead">
+            이랑협동조합은 시니어·중장년의 AI·스마트폰·디지털 윤리 교육과 강의 용역,
+            부설연구소(리봄AI마케팅연구소), 부설 신문사(이랑뉴스)를 함께하는 협동조합입니다.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://irangcoop.kr/#contact">교육 위탁 &amp; 강사 파견 의뢰</a>
+            <a class="btn btn-ghost" href="https://irangcoop.kr/join/">조합원 참여 안내</a>
+          </div>
+          <div class="stats">
+            <div class="stat"><strong>다중이해관계자</strong><span>생산자·소비자·직원·후원자</span></div>
+            <div class="stat"><strong>1좌 10,000원</strong><span>누구나 참여하는 열린 출자</span></div>
+            <div class="stat"><strong>경기도 광명시</strong><span>주사무소 기반 전국 사업구역</span></div>
+          </div>
+        </div>
+
+        <aside class="brand-card" aria-label="이랑협동조합 소개 카드">
+          <span class="bc-tag">IRANG COOPERATIVE</span>
+          <img class="bc-logo" src="../logo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="bc-emblem" aria-hidden="true" style="display:none">🌱</div>
+          <p class="bc-slogan">"사람이 모여 가치를 만들고 함께 성장합니다 🌱"</p>
+          <ul>
+            <li><b>📱</b><span>시니어·중장년 AI·스마트폰·디지털 윤리 교육</span></li>
+            <li><b>🎓</b><span>강의 용역 수주 · 전문 강사 양성·파견</span></li>
+            <li><b>📰</b><span>부설연구소 리봄AI마케팅연구소 · 부설 신문사 이랑뉴스</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="guide">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-tag">CHATBOT PREVIEW</span>
+          <h2>💬 이랑이랑 상담하기 — 로컬 미리보기</h2>
+          <p>홈페이지 오른쪽 아래에 붙는 AI 상담 위젯의 동작을 확인하는 화면입니다.</p>
+        </div>
+        <div class="notice-card">
+          <h3>🌱 지금은 '내장 FAQ 간편 안내 모드'로 동작해요</h3>
+          <p>
+            <code>chatbot-widget.js</code> 맨 위의 <code>ENDPOINT</code> 가 비어 있어서, 미리 준비한 공식 안내(FAQ)로 바로 답해 드립니다.
+            Cloudflare Worker를 배포한 뒤 <code>ENDPOINT</code> 한 곳에 주소만 넣으면 실시간 Gemini AI 상담으로 전환돼요.
+          </p>
+          <ul class="try-list">
+            <li>오른쪽 아래 <strong>💬 이랑이랑 상담하기</strong> 버튼을 눌러 대화창을 열어 보세요.</li>
+            <li>빠른 질문 4개(<strong>창립총회 일정 · 조합원 가입 방법 · 교육·강의 문의 · 주요 사업 안내</strong>)를 차례로 눌러 보세요.</li>
+            <li>"오늘 날씨 어때요?"처럼 모르는 질문을 입력하면 정직하게 담당자 문의로 안내합니다.</li>
+            <li>하단의 <strong>조합원 가입 신청서 →</strong>, <strong>교육 문의하기</strong> 바로가기와 모바일(390px) 화면도 확인해 보세요.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="programs" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-tag">PROGRAMS</span>
+          <h2>이랑협동조합의 주요 사업</h2>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="c-icon" aria-hidden="true">📱</div>
+            <span class="c-badge">디지털 &amp; AI</span>
+            <h3>시니어·중장년 AI·스마트폰·디지털 윤리 교육</h3>
+            <p>스마트폰 기초부터 생성형 AI 활용, AI 시대의 도덕·윤리와 인성·인문학까지 함께 다룹니다.</p>
+          </article>
+          <article class="card">
+            <div class="c-icon" aria-hidden="true">🎓</div>
+            <span class="c-badge">강의 용역</span>
+            <h3>강의 용역 수주 · 강사 양성·파견</h3>
+            <p>평생교육시설·복지관·주민센터·기관에 맞춤형 강의를 제공하고 전문 강사를 양성·파견합니다.</p>
+          </article>
+          <article class="card">
+            <div class="c-icon" aria-hidden="true">📰</div>
+            <span class="c-badge">연구·미디어·컨설팅</span>
+            <h3>리봄AI마케팅연구소 · 이랑뉴스 · AX 컨설팅</h3>
+            <p>부설연구소의 AI 마케팅 연구, AX·경영 자문 컨설팅, 부설 신문사 이랑뉴스·미디어를 운영합니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>(가칭)이랑협동조합</strong> · 대표 최대용 · 경기도 광명시</p>
+      <p>대표전화 010-7556-0189 · 이메일 cdaeyong@gmail.com</p>
+      <p style="margin-top:6px; opacity:.8;">※ 이 페이지는 챗봇 위젯 확인용 데모이며 실제 홈페이지가 아닙니다. © 2026 이랑협동조합</p>
+    </div>
+  </footer>
+
+</body>
+</html>

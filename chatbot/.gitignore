@@ -1,0 +1,5 @@
+# Wrangler 로컬 작업 파일 · 비밀값(절대 커밋 금지)
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
