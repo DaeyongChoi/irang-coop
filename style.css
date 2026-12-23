@@ -1363,10 +1363,12 @@ ul, ol {
   align-items: center;
   gap: 10px;
   transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  visibility: hidden; /* 모바일에서 줄바꿈으로 길어진 토스트가 화면 아래로 삐져나와 보이지 않도록 */
 }
 
 .toast-box.show {
   transform: translateX(-50%) translateY(0);
+  visibility: visible;
 }
 
 .toast-icon {
