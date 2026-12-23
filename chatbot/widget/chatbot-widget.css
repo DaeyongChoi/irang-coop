@@ -361,7 +361,8 @@ body.notice-modal-open .irang-chat-panel {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
-  word-break: break-all;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .irang-chat-row--user .irang-chat-bubble a {
