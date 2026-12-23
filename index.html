@@ -650,9 +650,16 @@
               <label for="inqAgree">개인정보 수집 및 상담 연락 목적 이용에 동의합니다. (필수)</label>
             </div>
 
-            <button type="submit" class="btn-submit">
+            <!-- 스팸 방지용 허니팟 (사람에게는 보이지 않는 칸) -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="inqWebsite">웹사이트</label>
+              <input type="text" id="inqWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn-submit" id="inqSubmitBtn">
               문의 및 신청서 전송하기
             </button>
+            <p class="form-status" id="inqStatus" role="status" aria-live="polite" hidden></p>
           </form>
         </div>
       </div>

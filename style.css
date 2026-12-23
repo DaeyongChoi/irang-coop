@@ -1242,6 +1242,50 @@ ul, ol {
   background: var(--primary-dark);
 }
 
+.btn-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  box-shadow: none;
+}
+
+/* 스팸 방지용 허니팟 (사람에게는 보이지 않게) */
+.hp-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-status {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid var(--border);
+}
+
+.form-status.is-error {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #991B1B;
+}
+
+.form-status.is-ok {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+.form-status a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 /* ==========================================================================
    Footer
    ========================================================================== */
