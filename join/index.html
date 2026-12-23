@@ -503,7 +503,7 @@
               </div>
               <div class="form-group">
                 <label for="joinBirth" class="form-label">생년월일<span class="req">*</span></label>
-                <input type="date" id="joinBirth" class="form-control" autocomplete="bday" required>
+                <input type="text" id="joinBirth" class="form-control" placeholder="예: 1972-01-09" autocomplete="bday" inputmode="numeric" maxlength="10" required>
               </div>
             </div>
 
@@ -711,6 +711,22 @@
         return out;
       }
 
+      // 생년월일 입력 정리: 1972-01-09 / 1972.01.09 / 19720109 → 1972-01-09
+      function normalizeBirth(value) {
+        var s = String(value || '').trim().replace(/[.\s]/g, '-').replace(/\//g, '-');
+        if (/^\d{8}$/.test(s)) s = s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+        var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+        if (!m) return '';
+        var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        var nowYear = new Date().getFullYear();
+        if (y < 1900 || y > nowYear) return '';
+        if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+        var dt = new Date(y, mo - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        return y + '-' + pad(mo) + '-' + pad(d);
+      }
+
       function showDone(name, memberType, shares) {
         var form = byId('joinForm');
         var done = byId('joinDone');
@@ -741,7 +757,8 @@
         var hpEl = byId('joinWebsite');
 
         var name = nameEl.value.trim();
-        var birth = birthEl.value.trim();
+        var birthRaw = birthEl.value.trim();
+        var birth = normalizeBirth(birthRaw);
         var phone = phoneEl.value.trim();
         var email = emailEl.value.trim();
         var address = addressEl.value.trim();
@@ -751,7 +768,8 @@
         var agree = !!agreeEl.checked;
 
         if (!name) { alert('성명을 입력해 주세요.'); nameEl.focus(); return; }
-        if (!birth) { alert('생년월일을 입력해 주세요.'); birthEl.focus(); return; }
+        if (!birthRaw) { alert('생년월일을 입력해 주세요.'); birthEl.focus(); return; }
+        if (!birth) { alert('생년월일은 1972-01-09 형식(8자리 숫자 가능)으로 입력해 주세요.'); birthEl.focus(); return; }
         if (!phone) { alert('연락처를 입력해 주세요.'); phoneEl.focus(); return; }
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('이메일 주소 형식을 확인해 주세요.'); emailEl.focus(); return; }
         if (!address) { alert('주소를 입력해 주세요.'); addressEl.focus(); return; }
