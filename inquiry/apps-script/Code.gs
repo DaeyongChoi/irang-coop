@@ -281,7 +281,10 @@ function bookGiftStatus_() {
   try {
     var sheet = getBookGiftSheet_();
     var state = bookGiftState_(sheet);
-    return bookGiftStatusJson_(state.count);
+    var out = bookGiftStatusJson_(state.count);
+    // 모니터링용: 남은 Gmail 일일 발송 쿼터 (발송 한도 확인)
+    try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (qErr) {}
+    return out;
   } catch (err) {
     return { ok: false, limit: BOOK_GIFT_LIMIT, count: 0, remaining: 0, closed: false, error: '잔여 수량을 불러오지 못했습니다.' };
   }
