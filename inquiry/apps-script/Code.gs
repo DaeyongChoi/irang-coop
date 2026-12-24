@@ -666,3 +666,10 @@ function sendJoinNotification_(sheet, stamp, name, birth, phone, email, address,
     name: '이랑협동조합 홈페이지'
   });
 }
+
+
+/** 운영 점검용: 개정증보판 PDF 파일 접근 확인 (편집기에서 한 번 실행해 Drive 권한을 승인) */
+function bookGiftAuthCheck() {
+  var f = DriveApp.getFileById(getBookGiftFileId_());
+  Logger.log('book_gift_auth_ok ' + f.getName() + ' ' + f.getSize());
+}
