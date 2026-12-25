@@ -16,7 +16,7 @@
   'use strict';
 
   /* ▼▼▼ Worker 배포 후 이 주소만 넣으면 실시간 AI 상담으로 전환됩니다 (비워 두면 간편 안내 모드) ▼▼▼ */
-  var ENDPOINT = '';
+  var ENDPOINT = 'https://irang-chatbot.cdaeyong.workers.dev/api/chat';
   /* ▲▲▲ 예: 'https://irang-chatbot.내서브도메인.workers.dev/api/chat' ▲▲▲ */
 
   if (window.__IRANG_CHATBOT_LOADED__) return;
