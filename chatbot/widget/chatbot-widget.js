@@ -412,7 +412,7 @@
   /** http(s) 주소만 안전하게 링크로 바꿔 넣는다 (일반 텍스트는 textNode) */
   function appendLinkedText(el, text) {
     var str = String(text || '');
-    var re = /https?:\/\/[^\s<>"']+/g;
+    var re = /https?:\/\/[^\s<>"'()\[\]{}가-힣]+/g;
     var last = 0;
     var m;
     while ((m = re.exec(str)) !== null) {
