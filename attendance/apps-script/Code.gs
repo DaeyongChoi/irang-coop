@@ -1,97 +1,97 @@
 /**
- * 이랑협동조합 출결·시간투자 — Google Apps Script 백엔드 (Code.gs)
- * ================================================================
- * 출결 웹앱(https://daeyongchoi.github.io/irang-coop/attendance/)이
- * Google 스프레드시트의 "출결 및 시간투자" 시트를 함께 읽고 쓰게 해 주는 스크립트입니다.
+ * [전환 준비본 · 라이브 미배포] 이랑협동조합 출결·시간투자 — Apps Script 백엔드 (소셜 로그인 전용)
+ * ==========================================================================================
+ * - Google + Kakao 2종(Supabase Auth) 전용입니다. PIN 인증 경로(verifyAuth / changePins /
+ *   ADMIN_PIN / SUBADMIN_PIN / LEGACY_*)는 **완전히 제거**했습니다.
+ * - 이 파일은 "feat/social-login-google-kakao" 브랜치에 커밋된 전환용 Code.gs와 같은 내용입니다.
+ *   기존 시트의 Apps Script 프로젝트에 이 내용을 붙여넣고 "새 버전"으로 배포해야 반영됩니다.
+ *   (기존 /exec URL은 유지됩니다. 라이브 배포 전에는 절대 덮어쓰지 마세요.)
  *
- * ■ 준비 방법
- * 1. Google 스프레드시트를 하나 새로 만듭니다. (시트 이름은 상관없어요.
- *    스크립트가 "출결 및 시간투자" 시트를 자동으로 만들고 머리글도 넣어 줍니다.)
- * 2. 시트 메뉴에서 [확장 프로그램] → [Apps Script] 를 엽니다.
- * 3. 편집기에 있던 기본 코드를 모두 지우고, 이 파일 내용을 그대로 붙여넣은 뒤 저장합니다.
- * 4. 오른쪽 위 [배포] → [새 배포] → 유형 선택(웹 앱)
- *      - 설명: 이랑협동조합 출결 (아무거나)
- *      - 실행 계정: 나
- *      - 다음 사용자로 실행: 액세스 권한이 있는 사용자 → 액세스 권한: "모든 사용자"
- *    → [배포] → [액세스 승인] (처음 한 번 구글 계정 권한을 허용)
- * 5. 배포가 끝나면 나오는 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 복사해
- *    출결 웹앱의 "공유 시트 연동 설정"에 붙여넣고 [저장하고 연결]을 누릅니다.
+ * ■ 이 백엔드가 하는 일
+ *   1) doGet(e)  : 상태 확인용 JSON만 반환(데이터 없음, JSONP 제거).
+ *   2) doPost(e) : 모든 요청 본문에 token(Supabase access_token)이 있어야 함.
+ *        - session / requestAccess : 로그인만 하면 됨(허용 여부 확인 / 승인 요청)
+ *        - load                    : 허용계정에 등록된 조합원(일반 이상)
+ *        - add / update / delete   : 부관리자 이상
+ *        - addMember / setRole     : 관리자
+ *   3) 토큰 검증 : GET https://uzpqqgdawihgiqwpvndt.supabase.co/auth/v1/user
+ *                  headers { apikey: <publishable key>, Authorization: 'Bearer ' + token }
+ *                  → HTTP 200이면 유효(401/403은 AUTH_REQUIRED). 결과는 토큰 해시 기준 300초 캐시.
+ *   4) 신원 매칭 : 새 시트 "허용계정" (A 이름 | B 제공자 | C 제공자 사용자 ID | D 이메일(선택) | E 상태 | F 메모)
+ *                  상태가 "사용"(또는 빈칸)인 행 중
+ *                   ① 제공자 + 제공자 사용자 ID 일치 (기본)
+ *                   ② 이메일 일치 (선택 보조 — 구글처럼 이메일이 있는 제공자만)
+ *                  으로 조합원 이름을 찾음.
+ *                  - 이메일로만 일치했고 그 행의 C열이 비어 있으면, 이번 로그인의 제공자 사용자 ID를
+ *                    C열에 자동으로 채워 넣습니다(첫 관리자 부트스트랩: 최대용/google/빈 ID/cdaeyong@gmail.com).
+ *                  - 없으면 "승인대기" 시트에 기록하고 NOT_ALLOWED 응답(데이터 미반환).
+ *   5) 역할      : "멤버별 요약" D열(관리자/부관리자/일반) + 최대용=관리자 고정 (서버가 결정)
  *
- * ※ 코드를 고친 뒤에는 [배포] → [배포 관리] → 연필(수정) → 버전: 새 버전 → [배포] 로 다시 배포해야 반영됩니다.
- * ※ 스프레드시트에 바인딩하지 않고 별도 스크립트로 만들었다면 아래 SHEET_ID 에 스프레드시트 ID를 적어 주세요.
+ * ■ ScriptProperties (프로젝트 설정 > 스크립트 속성) — 모두 선택 사항
+ *   SUPABASE_URL              (비우면 기본값 https://uzpqqgdawihgiqwpvndt.supabase.co)
+ *   SUPABASE_PUBLISHABLE_KEY  (비우면 기본값 sb_publishable_S-E5XhAkxjXIgSfyKI5XLw_yS7j9G4-)
+ *   WHITELIST_SHEET_NAME      = 허용계정        (비우면 기본값)
+ *   PENDING_SHEET_NAME        = 승인대기
+ *   AUDIT_SHEET_NAME          = 감사로그        (비우면 기본값 사용)
+ *   ※ SUPABASE_SECRET_KEY(sb_secret_...)는 절대 넣지 않습니다. 이 스크립트는 publishable key만 씁니다.
  *
- * ■ 시트 구성 ("출결 및 시간투자" 시트, A~G열)
- *   A 순번 | B 이름 | C 내용 | D 시작 시간 | E 종료 시간 | F 비고 | G 투자시간(시간)
- *
- * ■ 권한 ("멤버별 요약" 시트, A~D열)
- *   A 이름 | B 참여 횟수 | C 총 투자시간(시간) | D 권한(관리자 / 부관리자 / 일반)
- *   - 기본 접속 상태는 보기 전용(Read-Only)입니다.
- *   - 관리자(최대용): 모든 기능 + 조합원 추가 + 권한 관리 + PIN 변경
- *   - 부관리자: 출결 기록 등록·수정·삭제만 가능
- *   - PIN은 ScriptProperties(ADMIN_PIN / SUBADMIN_PIN)에만 저장하고 응답에 절대 포함하지 않습니다.
- *
- * ■ 웹앱과 주고받는 JSON
- *   GET  .../exec                       → { ok, records: [{ no, name, content, start, end, note, hours }], members: [...], roles: { 이름: '관리자'|'부관리자'|'일반' } }
- *   GET  .../exec?callback=함수이름     → 위 JSON을 JSONP로 감싸서 반환
- *   POST .../exec  (Content-Type: text/plain;charset=utf-8, 본문은 JSON)
- *     편집 요청에는 body.auth = { actor: '이름', pin: 'PIN' } 이 함께 옵니다.
- *     { "action": "verifyAuth", "auth": { actor, pin } }                 → { ok, actor, role }
- *     { "action": "add", "auth": {...}, "name": "...", "content": "...", "start": "2026-10-20T16:30", "end": "2026-10-20T18:30", "note": "..." }
- *     { "action": "update", "auth": {...}, "old": {...}, "new": {...} }
- *     { "action": "delete", "auth": {...}, "name": "...", "content": "...", "start": "2026-10-20T16:30", "end": "2026-10-20T18:30" }
- *     { "action": "addMember", "auth": {...}, "name": "..." }          → 멤버별 요약 시트 합계 행 위에 새 조합원 행 추가 (D열 = '일반')
- *     { "action": "setRole", "auth": {...}, "targetName": "...", "role": "부관리자"|"일반" } → { ok, members, roles }
- *     { "action": "changePins", "auth": {...}, "newAdminPin"?: "...", "newSubadminPin"?: "..." } → { ok }
- *     → { ok, records: [...], members: [...], addedMember?: "...", deleted?: 0|1, error?: "..." }
- *
- * ■ 조합원 명단과 권한
- *   "멤버별 요약" 시트 A2:D (합계·빈 칸 제외)를 조합원 명단과 권한으로 씁니다.
- *   시트가 없거나 비어 있으면 DEFAULT_MEMBERS(8명)를 씁니다.
- *   '최대용'은 시트에 없더라도 항상 '관리자'로 보장합니다.
- *   초기 PIN: 관리자 '0109', 부관리자 '1221' (ScriptProperties에 없을 때만 사용)
+ * ■ 요청/응답
+ *   GET  .../exec                         → { ok:true, service:'irangcoop-attendance', auth:'required' }
+ *   POST .../exec  (text/plain;charset=utf-8, JSON)
+ *     { action:'session', token }
+ *        → { ok:true, user:{ name, role, provider } }
+ *        → { ok:false, code:'NOT_ALLOWED'|'AUTH_REQUIRED'|'TOKEN_EXPIRED', error }
+ *     { action:'requestAccess', token }  → { ok:true, pending:true }  (허용계정에 없을 때 승인대기 기록)
+ *     { action:'load', token }           → { ok:true, records, members, roles, user }
+ *     { action:'add'|'update'|'delete', token, ... }   (부관리자 이상)
+ *     { action:'addMember'|'setRole', token, ... }     (관리자)
  */
 
 var SHEET_NAME = '출결 및 시간투자';
 var SUMMARY_SHEET_NAME = '멤버별 요약';
-var SHEET_ID = ''; // 스프레드시트에 바인딩(확장 프로그램)해서 쓰면 비워 두세요. 별도 스크립트라면 스프레드시트 ID를 적어 주세요.
+var SHEET_ID = ''; // 스프레드시트에 바인딩(확장 프로그램)해서 쓰면 비워 두세요.
 
 var DEFAULT_MEMBERS = ['최대용', '채준배', '진선임', '권영례', '예쑤잉', '송현모', '조유란', '신철'];
 var HEADERS = ['순번', '이름', '내용', '시작 시간', '종료 시간', '비고', '투자시간(시간)'];
 var SUMMARY_HEADERS = ['이름', '참여 횟수', '총 투자시간(시간)', '권한'];
 var MAX_MEMBER = 20;
-
 var MAX_CONTENT = 80;
 var MAX_NOTE = 200;
 
-// 권한
 var ADMIN_NAME = '최대용';
 var ROLE_ADMIN = '관리자';
 var ROLE_SUBADMIN = '부관리자';
 var ROLE_MEMBER = '일반';
-var PROP_ADMIN_PIN = 'ADMIN_PIN';
-var PROP_SUBADMIN_PIN = 'SUBADMIN_PIN';
-var DEFAULT_ADMIN_PIN = '0109';
-var DEFAULT_SUBADMIN_PIN = '1221';
+
+// 소셜 로그인 검증 설정 (Google + Kakao 2종 — Supabase Auth)
+var DEFAULT_SUPABASE_URL = 'https://uzpqqgdawihgiqwpvndt.supabase.co';
+var DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_S-E5XhAkxjXIgSfyKI5XLw_yS7j9G4-';
+var WHITELIST_SHEET_NAME = '허용계정';
+var PENDING_SHEET_NAME = '승인대기';
+var AUDIT_SHEET_NAME = '감사로그';
+var WHITELIST_HEADERS = ['이름', '제공자', '제공자 사용자 ID', '이메일(선택)', '상태', '메모'];
+var PENDING_HEADERS = ['요청시각', '제공자', '제공자 사용자 ID', '이메일', '닉네임', '처리'];
+var AUDIT_HEADERS = ['시각', '이름', '제공자', '이메일(마스킹)', 'action', '요약'];
+var TOKEN_CACHE_SECONDS = 300;
+var ROLE_CACHE_SECONDS = 60;
+var SUPPORTED_PROVIDERS = ['google', 'kakao'];
+
+var PROP_SUPABASE_URL = 'SUPABASE_URL';
+var PROP_SUPABASE_KEY = 'SUPABASE_PUBLISHABLE_KEY';
 
 /* ============================== 진입점 ============================== */
 
-/** 기록 전체 읽기 (GET) */
+/** 상태 확인 전용 (GET). 데이터는 반환하지 않는다. */
 function doGet(e) {
-  e = e || {};
-  try {
-    var info = getMembersAndRoles_();
-    return respond_({
-      ok: true,
-      records: readRecords_(),
-      members: info.members,
-      roles: info.roles
-    }, e);
-  } catch (err) {
-    return respond_({ ok: false, error: errorMessage_(err) }, e);
-  }
+  return respond_({
+    ok: true,
+    service: 'irangcoop-attendance',
+    auth: 'required',
+    message: '로그인이 필요합니다.'
+  });
 }
 
-/** 기록 추가·수정·삭제, 조합원 추가, 권한/PIN 관리, 로그인 확인 (POST) */
+/** 세션 확인·데이터 읽기·쓰기 (POST) — token 필수 */
 function doPost(e) {
   e = e || {};
   var lock = LockService.getScriptLock();
@@ -99,33 +99,70 @@ function doPost(e) {
   try {
     var body = parseBody_(e);
     var action = String(body.action == null ? '' : body.action).trim().toLowerCase();
+    var token = clean_(body.token || body.access_token);
 
-    // 로그인 확인 — 관리자 또는 부관리자 PIN이 맞는지 알려 준다. (잠금 불필요)
-    if (action === 'verifyauth') {
-      var verifiedRole = verifyAuth_(body.auth, 'editor');
+    var allowedActions = ['session', 'requestaccess', 'load', 'add', 'update', 'delete', 'addmember', 'setrole'];
+    if (allowedActions.indexOf(action) === -1) {
+      return respond_({
+        ok: false,
+        code: 'BAD_ACTION',
+        error: '알 수 없는 요청이에요. (action: session, requestAccess, load, add, update, delete, addMember, setRole)'
+      });
+    }
+
+    if (!token) {
+      return respond_({ ok: false, code: 'AUTH_REQUIRED', error: '다시 로그인해 주세요.' });
+    }
+
+    /* ---------- 1) 로그인 확인만 필요한 액션 ---------- */
+    if (action === 'session' || action === 'requestaccess') {
+      var identity = verifySupabaseToken_(token);
+      var member = resolveMember_(identity);
+      if (!member) {
+        // 허용계정에 없음 → 승인대기 기록 후 거부
+        appendPending_(identity);
+        if (action === 'requestaccess') {
+          return respond_({ ok: true, pending: true, message: '관리자 승인을 기다리고 있어요.' });
+        }
+        return respond_({ ok: false, code: 'NOT_ALLOWED', error: '관리자 승인을 기다리고 있어요.', pending: true });
+      }
+      if (action === 'requestaccess') {
+        return respond_({ ok: true, pending: false, user: { name: member.name, role: member.role, provider: identity.provider } });
+      }
       return respond_({
         ok: true,
-        actor: clean_(body.auth && body.auth.actor),
-        role: verifiedRole
-      }, e);
+        user: { name: member.name, role: member.role, provider: identity.provider }
+      });
     }
 
-    if (action !== 'add' && action !== 'delete' && action !== 'update' && action !== 'addmember' &&
-        action !== 'setrole' && action !== 'changepins') {
-      return respond_({ ok: false, error: '알 수 없는 요청이에요. (action: add, update, delete, addMember, setRole, changePins 또는 verifyAuth)' }, e);
+    /* ---------- 2) 권한 수준 결정 후 토큰 검증 ---------- */
+    var requiredLevel = 'member';
+    if (action === 'add' || action === 'update' || action === 'delete') requiredLevel = 'editor';
+    if (action === 'addmember' || action === 'setrole') requiredLevel = 'admin';
+
+    var session = requireAuth_(token, requiredLevel);
+
+    /* ---------- 3) 읽기 ---------- */
+    if (action === 'load') {
+      var info = getMembersAndRoles_();
+      return respond_({
+        ok: true,
+        records: readRecords_(),
+        members: info.members,
+        roles: info.roles,
+        user: { name: session.name, role: session.role, provider: session.provider }
+      });
     }
 
-    // 권한 확인: 기록 편집은 관리자·부관리자, 조합원 추가·권한/PIN 관리는 관리자만
-    var requiredLevel = (action === 'addmember' || action === 'setrole' || action === 'changepins') ? 'admin' : 'editor';
-    verifyAuth_(body.auth, requiredLevel);
-
+    /* ---------- 4) 쓰기 — 잠금 ---------- */
     hasLock = lock.tryLock(20000);
     if (!hasLock) {
-      return respond_({ ok: false, error: '다른 조합원이 저장 중이에요. 잠시 후 다시 시도해 주세요.' }, e);
+      return respond_({ ok: false, error: '다른 조합원이 저장 중이에요. 잠시 후 다시 시도해 주세요.' });
     }
 
     if (action === 'addmember') {
       var addedMember = addMember_(body);
+      auditLog_(session, 'addMember', addedMember);
       var afterAdd = getMembersAndRoles_();
       return respond_({
         ok: true,
@@ -133,22 +170,14 @@ function doPost(e) {
         members: afterAdd.members,
         roles: afterAdd.roles,
         records: readRecords_()
-      }, e);
+      });
     }
 
     if (action === 'setrole') {
       setRole_(body);
+      auditLog_(session, 'setRole', clean_(body.targetName) + ' → ' + clean_(body.role));
       var afterSet = getMembersAndRoles_();
-      return respond_({
-        ok: true,
-        members: afterSet.members,
-        roles: afterSet.roles
-      }, e);
-    }
-
-    if (action === 'changepins') {
-      changePins_(body);
-      return respond_({ ok: true }, e);
+      return respond_({ ok: true, members: afterSet.members, roles: afterSet.roles });
     }
 
     var sheet = getSheet_();
@@ -158,7 +187,7 @@ function doPost(e) {
       var oldTarget = normalizeInput_(body.old || {});
       var newRec = normalizeInput_(body['new'] || {});
       if (!oldTarget.name || !oldTarget.content || !oldTarget.start) {
-        return respond_({ ok: false, error: '수정할 기존 기록 정보가 부족해요.' }, e);
+        return respond_({ ok: false, error: '수정할 기존 기록 정보가 부족해요.' });
       }
       validateRecord_(newRec);
 
@@ -172,20 +201,21 @@ function doPost(e) {
         }
       }
       if (oldIdx === -1) {
-        return respond_({ ok: false, error: '수정하려는 기존 기록을 시트에서 찾지 못했어요. 새로고침 후 다시 시도해 주세요.' }, e);
+        return respond_({ ok: false, error: '수정하려는 기존 기록을 시트에서 찾지 못했어요. 새로고침 후 다시 시도해 주세요.' });
       }
 
       for (var d = 0; d < list.length; d++) {
         if (d === oldIdx) continue;
         if (list[d].name === newRec.name && list[d].content === newRec.content && list[d].start === newRec.start) {
-          return respond_({ ok: false, error: '같은 이름·내용·시작 시간의 기록이 이미 있어요.' }, e);
+          return respond_({ ok: false, error: '같은 이름·내용·시작 시간의 기록이 이미 있어요.' });
         }
       }
 
       list[oldIdx] = newRec;
       list.sort(compareRecords_);
       writeRecords_(sheet, list);
-      return respond_({ ok: true, updated: newRec, records: readRecords_() }, e);
+      auditLog_(session, 'update', newRec.name + ' · ' + newRec.content);
+      return respond_({ ok: true, updated: newRec, records: readRecords_() });
     }
 
     if (action === 'add') {
@@ -200,19 +230,20 @@ function doPost(e) {
         }
       }
       if (duplicate) {
-        return respond_({ ok: false, error: '같은 이름·내용·시작 시간의 기록이 이미 있어요.' }, e);
+        return respond_({ ok: false, error: '같은 이름·내용·시작 시간의 기록이 이미 있어요.' });
       }
 
       list.push(rec);
       list.sort(compareRecords_);
       writeRecords_(sheet, list);
-      return respond_({ ok: true, added: rec, records: readRecords_() }, e);
+      auditLog_(session, 'add', rec.name + ' · ' + rec.content);
+      return respond_({ ok: true, added: rec, records: readRecords_() });
     }
 
-    // action === 'delete' — 이름·내용·시작 시간(·종료 시간)이 모두 같은 기록 한 건을 지웁니다.
+    // action === 'delete'
     var target = normalizeInput_(body);
     if (!target.name || !target.content || !target.start) {
-      return respond_({ ok: false, error: '삭제할 기록 정보가 부족해요.' }, e);
+      return respond_({ ok: false, error: '삭제할 기록 정보가 부족해요.' });
     }
 
     var index = -1;
@@ -225,16 +256,19 @@ function doPost(e) {
       }
     }
     if (index === -1) {
-      // 이미 다른 사람이 지웠거나 없는 기록 → 오류 대신 현재 목록을 그대로 돌려줍니다.
-      return respond_({ ok: true, deleted: 0, records: list, message: '이미 삭제된 기록이에요.' }, e);
+      return respond_({ ok: true, deleted: 0, records: list, message: '이미 삭제된 기록이에요.' });
     }
 
     list.splice(index, 1);
     list.sort(compareRecords_);
     writeRecords_(sheet, list);
-    return respond_({ ok: true, deleted: 1, records: readRecords_() }, e);
+    auditLog_(session, 'delete', target.name + ' · ' + target.content);
+    return respond_({ ok: true, deleted: 1, records: readRecords_() });
   } catch (err) {
-    return respond_({ ok: false, error: errorMessage_(err) }, e);
+    if (err && err.authCode) {
+      return respond_({ ok: false, code: err.authCode, error: errorMessage_(err) });
+    }
+    return respond_({ ok: false, error: errorMessage_(err) });
   } finally {
     if (hasLock) {
       try { lock.releaseLock(); } catch (ignore) {}
@@ -244,15 +278,9 @@ function doPost(e) {
 
 /* ============================== 응답 ============================== */
 
-function respond_(payload, e) {
-  var json = JSON.stringify(payload);
-  var cb = e && e.parameter ? e.parameter.callback : '';
-  if (cb && /^[A-Za-z_$][A-Za-z0-9_$]{0,80}$/.test(cb)) {
-    // JSONP 요청 (script 태그로 읽을 때)
-    return ContentService.createTextOutput(cb + '(' + json + ')')
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService.createTextOutput(json)
+function respond_(payload) {
+  // JSONP 제거: callback 파라미터를 무시하고 항상 JSON만 반환
+  return ContentService.createTextOutput(JSON.stringify(payload))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -270,6 +298,401 @@ function parseBody_(e) {
   } catch (err) {
     return {};
   }
+}
+
+/* ============================== 인증 (Supabase 토큰) ============================== */
+
+function getScriptProps_() {
+  return PropertiesService.getScriptProperties();
+}
+
+function getAuthConfig_() {
+  var url = DEFAULT_SUPABASE_URL;
+  var key = DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+  try {
+    var props = getScriptProps_();
+    var pu = clean_(props.getProperty(PROP_SUPABASE_URL));
+    var pk = clean_(props.getProperty(PROP_SUPABASE_KEY));
+    if (pu) url = pu;
+    if (pk) key = pk;
+  } catch (err) {}
+  if (!url || !key) {
+    throw new Error('인증 설정(SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY)이 없어요.');
+  }
+  return { url: url.replace(/\/+$/, ''), key: key };
+}
+
+function makeAuthError_(code, message) {
+  var err = new Error(message);
+  err.authCode = code;
+  return err;
+}
+
+/**
+ * Supabase access_token 검증.
+ *  GET {SUPABASE_URL}/auth/v1/user  headers: apikey(publishable), Authorization: Bearer <token>
+ *  200 → { uid, email, provider, providerUserId, nickname }
+ *  결과는 토큰 해시 기준 300초 캐시.
+ */
+function verifySupabaseToken_(token) {
+  token = clean_(token);
+  if (!token || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) {
+    throw makeAuthError_('AUTH_REQUIRED', '다시 로그인해 주세요.');
+  }
+
+  var cache = null;
+  var cacheKey = tokenCacheKey_(token);
+  try {
+    cache = CacheService.getScriptCache();
+    var hit = cache.get(cacheKey);
+    if (hit) {
+      try { return JSON.parse(hit); } catch (ignore) {}
+    }
+  } catch (err) {}
+
+  var cfg = getAuthConfig_();
+  var res;
+  try {
+    res = UrlFetchApp.fetch(cfg.url + '/auth/v1/user', {
+      method: 'get',
+      headers: {
+        'apikey': cfg.key,
+        'Authorization': 'Bearer ' + token
+      },
+      muteHttpExceptions: true
+    });
+  } catch (netErr) {
+    throw makeAuthError_('AUTH_UNAVAILABLE', '로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }
+
+  var code = res.getResponseCode();
+  if (code !== 200) {
+    if (code === 401 || code === 403) {
+      throw makeAuthError_('AUTH_REQUIRED', '로그인이 만료됐어요. 다시 로그인해 주세요.');
+    }
+    throw makeAuthError_('AUTH_UNAVAILABLE', '로그인 확인에 실패했어요. (' + code + ')');
+  }
+
+  var user;
+  try {
+    user = JSON.parse(res.getContentText());
+  } catch (parseErr) {
+    throw makeAuthError_('AUTH_UNAVAILABLE', '로그인 확인 응답을 읽지 못했어요.');
+  }
+
+  var identity = identityFromSupabaseUser_(user);
+  if (SUPPORTED_PROVIDERS.indexOf(identity.provider) === -1) {
+    throw makeAuthError_('AUTH_REQUIRED', '구글 또는 카카오 로그인만 사용할 수 있어요.');
+  }
+  if (!identity.providerUserId) {
+    throw makeAuthError_('AUTH_UNAVAILABLE', '로그인 사용자 정보를 확인하지 못했어요.');
+  }
+  try {
+    if (cache) cache.put(cacheKey, JSON.stringify(identity), TOKEN_CACHE_SECONDS);
+  } catch (ignore2) {}
+  return identity;
+}
+
+function tokenCacheKey_(token) {
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token, Utilities.Charset.UTF_8);
+  var hex = '';
+  for (var i = 0; i < digest.length; i++) {
+    var b = (digest[i] + 256) % 256;
+    hex += (b < 16 ? '0' : '') + b.toString(16);
+  }
+  return 'tok_' + hex.slice(0, 40);
+}
+
+/** Supabase /auth/v1/user 응답 → { uid, email, provider, providerUserId, nickname } */
+function identityFromSupabaseUser_(user) {
+  user = user || {};
+  var appMeta = (user.app_metadata && typeof user.app_metadata === 'object') ? user.app_metadata : {};
+  var userMeta = (user.user_metadata && typeof user.user_metadata === 'object') ? user.user_metadata : {};
+  var rawProvider = clean_(appMeta.provider || '').toLowerCase();
+  var idents = Array.isArray(user.identities) ? user.identities : [];
+
+  var chosen = null;
+  for (var i = 0; i < idents.length; i++) {
+    if (clean_(idents[i] && idents[i].provider).toLowerCase() === rawProvider) { chosen = idents[i]; break; }
+  }
+  if (!chosen && idents.length) chosen = idents[0];
+
+  var provider = normalizeProvider_(chosen ? chosen.provider : rawProvider);
+  var providerUserId = clean_(chosen && chosen.id);
+  var identityData = (chosen && chosen.identity_data && typeof chosen.identity_data === 'object') ? chosen.identity_data : {};
+
+  if (!providerUserId) providerUserId = clean_(identityData.sub || identityData.provider_id || user.id);
+
+  var email = clean_(user.email || identityData.email || '').toLowerCase();
+  var nickname = clean_(userMeta.nickname || userMeta.name || userMeta.full_name || identityData.nickname || identityData.name || identityData.full_name || '');
+
+  return {
+    uid: clean_(user.id),
+    email: email,
+    provider: provider,
+    providerUserId: providerUserId,
+    nickname: nickname
+  };
+}
+
+function normalizeProvider_(p) {
+  p = clean_(p).toLowerCase();
+  if (p === 'google') return 'google';
+  if (p === 'kakao') return 'kakao';
+  return p; // 구글·카카오 외 제공자(예: naver)는 SUPPORTED_PROVIDERS 검사에서 거부된다
+}
+
+/**
+ * 허용계정 시트에서 신원 매칭.
+ * 1) 제공자 + 제공자 사용자 ID 일치(상태 '사용')
+ * 2) 이메일 일치(상태 '사용', 이메일이 있을 때만)
+ * 이메일로만 일치했고 그 행의 제공자 사용자 ID가 비어 있으면 자동으로 채워 넣는다(부트스트랩).
+ * 정확히 한 이름으로만 매칭되면 { name, role } 반환, 없으면 null.
+ */
+function resolveMember_(identity) {
+  if (!identity) return null;
+  var rows = readWhitelistRows_();
+  var nameById = '';
+  var nameByEmail = '';
+  var emailRow = null;
+
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!isActiveStatus_(r.status)) continue;
+    if (!r.name) continue;
+    var rowProvider = normalizeProvider_(r.provider);
+    if (rowProvider === identity.provider && r.providerUserId && r.providerUserId === identity.providerUserId) {
+      if (nameById && nameById !== r.name) {
+        throw makeAuthError_('NOT_ALLOWED', '계정 매칭이 겹쳐 관리자 확인이 필요해요.');
+      }
+      nameById = r.name;
+    }
+    if (identity.email && r.email && r.email === identity.email && rowProvider === identity.provider) {
+      if (nameByEmail && nameByEmail !== r.name) {
+        throw makeAuthError_('NOT_ALLOWED', '계정 매칭이 겹쳐 관리자 확인이 필요해요.');
+      }
+      if (nameByEmail !== r.name) emailRow = r;
+      nameByEmail = r.name;
+    }
+  }
+
+  var name = nameById || nameByEmail;
+  if (!name) return null;
+
+  // 첫 로그인 부트스트랩: 이메일로만 일치한 행의 빈 ID칸에 제공자 사용자 ID를 자동 기록
+  if (!nameById && emailRow && !emailRow.providerUserId) {
+    var clash = false;
+    for (var k = 0; k < rows.length; k++) {
+      if (normalizeProvider_(rows[k].provider) === identity.provider &&
+          rows[k].providerUserId === identity.providerUserId && rows[k].name !== emailRow.name) {
+        clash = true;
+        break;
+      }
+    }
+    if (!clash) bindProviderUserId_(emailRow.row, identity.providerUserId);
+  }
+
+  var info = getMembersAndRolesCached_();
+  if (info.members.indexOf(name) === -1) {
+    throw makeAuthError_('NOT_ALLOWED', '조합원 명단에서 이름을 찾지 못했어요: ' + name);
+  }
+  return { name: name, role: info.roles[name] || ROLE_MEMBER };
+}
+
+/** 허용계정 C열(제공자 사용자 ID)이 비어 있을 때 첫 로그인 값으로 채운다. */
+function bindProviderUserId_(rowNumber, providerUserId) {
+  if (!rowNumber || rowNumber < 2 || !providerUserId) return;
+  var lock = LockService.getScriptLock();
+  var got = false;
+  try {
+    got = lock.tryLock(10000);
+    if (!got) return;
+    var sheet = getSpreadsheet_().getSheetByName(whitelistSheetName_());
+    if (!sheet || sheet.getLastRow() < rowNumber) return;
+    var cell = sheet.getRange(rowNumber, 3);
+    if (clean_(cell.getValue())) return; // 그사이 다른 요청이 채웠으면 그대로 둔다
+    cell.setValue(providerUserId);
+  } catch (err) {
+    // 자동 기록 실패가 로그인을 막지 않게 한다
+  } finally {
+    if (got) { try { lock.releaseLock(); } catch (ignore) {} }
+  }
+}
+
+function isActiveStatus_(status) {
+  var s = clean_(status).toLowerCase();
+  return s === '' || s === '사용' || s === 'y' || s === 'yes' || s === 'ok' || s === '활성';
+}
+
+/**
+ * 토큰 검증 + 허용계정 + 역할 검사.
+ * level: 'member' | 'editor' | 'admin'
+ * 반환: { name, role, email, provider, providerUserId, uid }
+ */
+function requireAuth_(token, level) {
+  var identity = verifySupabaseToken_(token);
+  var member = resolveMember_(identity);
+  if (!member) {
+    appendPending_(identity);
+    throw makeAuthError_('NOT_ALLOWED', '조합원만 이용할 수 있어요. 관리자 승인을 기다리고 있어요.');
+  }
+  var role = member.role;
+  if (level === 'admin' && role !== ROLE_ADMIN) {
+    throw makeAuthError_('FORBIDDEN', '관리자만 할 수 있는 작업이에요.');
+  }
+  if (level === 'editor' && role !== ROLE_ADMIN && role !== ROLE_SUBADMIN) {
+    throw makeAuthError_('FORBIDDEN', '관리자 또는 부관리자만 할 수 있는 작업이에요.');
+  }
+  return {
+    name: member.name,
+    role: role,
+    email: identity.email,
+    provider: identity.provider,
+    providerUserId: identity.providerUserId,
+    uid: identity.uid
+  };
+}
+
+/** "멤버별 요약" 기반 members/roles를 60초 캐시 (역할 변경 직후 반영을 위해 짧게) */
+function getMembersAndRolesCached_() {
+  var cache = null;
+  try {
+    cache = CacheService.getScriptCache();
+    var hit = cache.get('roles_v1');
+    if (hit) {
+      try { return JSON.parse(hit); } catch (ignore) {}
+    }
+  } catch (err) {}
+  var info = getMembersAndRoles_();
+  try {
+    if (cache) cache.put('roles_v1', JSON.stringify(info), ROLE_CACHE_SECONDS);
+  } catch (ignore2) {}
+  return info;
+}
+
+function clearRolesCache_() {
+  try { CacheService.getScriptCache().remove('roles_v1'); } catch (err) {}
+}
+
+/* ---------- 허용계정 · 승인대기 · 감사로그 시트 ---------- */
+
+function getOrCreateAuxSheet_(name, headers, headerBg) {
+  var ss = getSpreadsheet_();
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers])
+      .setFontWeight('bold')
+      .setBackground(headerBg || '#1F2937')
+      .setFontColor('#FFFFFF');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function whitelistSheetName_() {
+  try {
+    return clean_(getScriptProps_().getProperty('WHITELIST_SHEET_NAME')) || WHITELIST_SHEET_NAME;
+  } catch (err) { return WHITELIST_SHEET_NAME; }
+}
+function pendingSheetName_() {
+  try {
+    return clean_(getScriptProps_().getProperty('PENDING_SHEET_NAME')) || PENDING_SHEET_NAME;
+  } catch (err) { return PENDING_SHEET_NAME; }
+}
+function auditSheetName_() {
+  try {
+    return clean_(getScriptProps_().getProperty('AUDIT_SHEET_NAME')) || AUDIT_SHEET_NAME;
+  } catch (err) { return AUDIT_SHEET_NAME; }
+}
+
+/** 허용계정 시트 읽기 → [{ row, name, provider, providerUserId, email, status }] */
+function readWhitelistRows_() {
+  var sheetName = whitelistSheetName_();
+  var ss = getSpreadsheet_();
+  var sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    getOrCreateAuxSheet_(sheetName, WHITELIST_HEADERS, '#1E5E35');
+    return [];
+  }
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  var values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) {
+    var row = values[i];
+    var name = clean_(row[0]);
+    if (!name) continue;
+    out.push({
+      row: i + 2,
+      name: name,
+      provider: clean_(row[1]).toLowerCase(),
+      providerUserId: clean_(row[2]),
+      email: clean_(row[3]).toLowerCase(),
+      status: clean_(row[4])
+    });
+  }
+  return out;
+}
+
+/** 허용되지 않은 로그인 시도 → 승인대기 시트에 한 번만 기록 */
+function appendPending_(identity) {
+  if (!identity) return;
+  try {
+    var sheet = getOrCreateAuxSheet_(pendingSheetName_(), PENDING_HEADERS, '#7C2D12');
+    var lastRow = sheet.getLastRow();
+    if (lastRow >= 2) {
+      var from = Math.max(2, lastRow - 49);
+      var recent = sheet.getRange(from, 2, lastRow - from + 1, 2).getValues();
+      for (var i = 0; i < recent.length; i++) {
+        if (normalizeProvider_(recent[i][0]) === identity.provider && clean_(recent[i][1]) === identity.providerUserId) {
+          return; // 이미 대기 중
+        }
+      }
+    }
+    var tz = sheetTimezone_();
+    var now = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm');
+    sheet.appendRow([
+      now,
+      identity.provider,
+      identity.providerUserId,
+      identity.email || '',
+      identity.nickname || '',
+      '대기'
+    ]);
+  } catch (err) {
+    // 기록 실패가 로그인 흐름을 막지 않게 함
+  }
+}
+
+/** 쓰기 성공 시 감사로그 한 줄 (실패해도 본 작업은 성공 처리) */
+function auditLog_(session, action, detail) {
+  try {
+    var sheet = getOrCreateAuxSheet_(auditSheetName_(), AUDIT_HEADERS, '#334155');
+    var tz = sheetTimezone_();
+    var now = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm');
+    sheet.appendRow([
+      now,
+      session && session.name ? session.name : '',
+      session && session.provider ? session.provider : '',
+      maskEmail_(session && session.email),
+      action,
+      String(detail || '').slice(0, 120)
+    ]);
+  } catch (err) {}
+}
+
+function maskEmail_(email) {
+  email = clean_(email);
+  if (!email) return '';
+  var at = email.indexOf('@');
+  if (at <= 0) return '***';
+  var id = email.slice(0, at);
+  var domain = email.slice(at);
+  if (id.length <= 2) return id.charAt(0) + '***' + domain;
+  return id.slice(0, 2) + '***' + domain;
 }
 
 /* ============================== 시트 준비 ============================== */
@@ -298,7 +721,6 @@ function ensureHeader_(sheet) {
   }
   var first = String(sheet.getRange(1, 1).getValue()).trim();
   if (first === HEADERS[0]) return;
-  // 머리글이 없이 데이터가 바로 들어있는 시트라면 맨 위에 머리글 행을 넣습니다.
   sheet.insertRowBefore(1);
   writeHeader_(sheet);
 }
@@ -353,18 +775,15 @@ function getMembersAndRoles_() {
   for (var k = 0; k < members.length; k++) {
     if (!roles[members[k]]) roles[members[k]] = ROLE_MEMBER;
   }
-  // '최대용'은 시트에 없더라도 항상 관리자로 보장한다.
   if (members.indexOf(ADMIN_NAME) === -1) members.unshift(ADMIN_NAME);
   roles[ADMIN_NAME] = ROLE_ADMIN;
   return { members: members, roles: roles };
 }
 
-/** 조합원 이름 목록 (권한 제외) */
 function getMembers_() {
   return getMembersAndRoles_().members;
 }
 
-/** "멤버별 요약" 시트를 찾고, 없으면 머리글과 함께 만든다. */
 function getSummarySheet_() {
   var ss = getSpreadsheet_();
   var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);
@@ -382,7 +801,6 @@ function getSummarySheet_() {
   return sheet;
 }
 
-/** "멤버별 요약" 시트 D1에 '권한' 머리글이 없으면 A~C열 머리글 서식으로 채운다. */
 function ensureSummaryHeader_(sheet) {
   if (clean_(sheet.getRange(1, 4).getValue()) === '권한') return;
   sheet.getRange(1, 3).copyTo(
@@ -393,7 +811,6 @@ function ensureSummaryHeader_(sheet) {
   sheet.getRange(1, 4).setValue('권한');
 }
 
-/** 새 조합원을 "멤버별 요약" 시트 합계 행 바로 위에 추가하고 합계 범위를 넓힌다. */
 function addMember_(body) {
   var name = clean_(body && body.name);
   if (!name) {
@@ -425,14 +842,12 @@ function addMember_(body) {
 
   var insertRow;
   if (totalRow === -1) {
-    // 합계 행이 없으면 마지막 행 뒤에 추가한다.
     insertRow = lastRow + 1;
   } else {
     insertRow = totalRow;
     summary.insertRowBefore(insertRow);
   }
 
-  // 기존 조합원 행(바로 위 행)의 서식을 새 행에 맞춘다.
   if (insertRow > 2) {
     summary.getRange(insertRow - 1, 1, 1, 4).copyTo(
       summary.getRange(insertRow, 1, 1, 4),
@@ -448,7 +863,6 @@ function addMember_(body) {
     ROLE_MEMBER
   ]]);
 
-  // 합계 행의 SUM 범위를 새 조합원 행까지 포함하도록 갱신한다.
   if (totalRow !== -1) {
     var totalRowAfter = totalRow + 1;
     if (clean_(summary.getRange(totalRowAfter, 1).getValue()) === '합계') {
@@ -460,51 +874,8 @@ function addMember_(body) {
     }
   }
 
+  clearRolesCache_();
   return name;
-}
-
-/* ============================== 인증 · 권한 · PIN ============================== */
-
-function getAdminPin_() {
-  var v = '';
-  try { v = PropertiesService.getScriptProperties().getProperty(PROP_ADMIN_PIN); } catch (err) {}
-  v = clean_(v);
-  return v || DEFAULT_ADMIN_PIN;
-}
-
-function getSubadminPin_() {
-  var v = '';
-  try { v = PropertiesService.getScriptProperties().getProperty(PROP_SUBADMIN_PIN); } catch (err) {}
-  v = clean_(v);
-  return v || DEFAULT_SUBADMIN_PIN;
-}
-
-/**
- * auth = { actor, pin } 을 검증한다.
- *  - actor === '최대용' && roles['최대용'] === '관리자' && pin === 관리자 PIN → '관리자'
- *  - roles[actor] === '부관리자' && pin === 부관리자 PIN → '부관리자'
- *  - requiredLevel: 'admin' → 관리자만, 'editor' → 관리자 또는 부관리자
- *  - 실패 시 명확한 메시지로 throw (doPost의 catch에서 { ok:false, error } 로 응답)
- */
-function verifyAuth_(auth, requiredLevel) {
-  var actor = clean_(auth && auth.actor);
-  var pin = String(auth && auth.pin != null ? auth.pin : '').trim();
-  var info = getMembersAndRoles_();
-  var role = '';
-
-  if (actor === ADMIN_NAME && info.roles[ADMIN_NAME] === ROLE_ADMIN && pin !== '' && pin === getAdminPin_()) {
-    role = ROLE_ADMIN;
-  } else if (actor && info.roles[actor] === ROLE_SUBADMIN && pin !== '' && pin === getSubadminPin_()) {
-    role = ROLE_SUBADMIN;
-  }
-
-  if (!role) {
-    throw new Error('관리자 또는 부관리자 PIN을 확인해 주세요.');
-  }
-  if (requiredLevel === 'admin' && role !== ROLE_ADMIN) {
-    throw new Error('관리자만 할 수 있는 작업이에요.');
-  }
-  return role;
 }
 
 /** 조합원 권한 변경 (관리자 전용). targetName이 '최대용'이면 변경 불가. */
@@ -535,27 +906,7 @@ function setRole_(body) {
     throw new Error('멤버별 요약 시트에서 조합원을 찾지 못했어요: ' + targetName);
   }
   summary.getRange(row, 4).setValues([[role]]);
-}
-
-/** 관리자/부관리자 PIN 변경 (관리자 전용). 전달된 항목만 바꾼다. */
-function changePins_(body) {
-  var newAdminPin = body && body.newAdminPin != null ? String(body.newAdminPin).trim() : '';
-  var newSubadminPin = body && body.newSubadminPin != null ? String(body.newSubadminPin).trim() : '';
-  if (!newAdminPin && !newSubadminPin) {
-    throw new Error('변경할 PIN을 입력해 주세요.');
-  }
-  if (newAdminPin) validatePin_(newAdminPin, '관리자');
-  if (newSubadminPin) validatePin_(newSubadminPin, '부관리자');
-
-  var props = PropertiesService.getScriptProperties();
-  if (newAdminPin) props.setProperty(PROP_ADMIN_PIN, newAdminPin);
-  if (newSubadminPin) props.setProperty(PROP_SUBADMIN_PIN, newSubadminPin);
-}
-
-function validatePin_(pin, label) {
-  if (!/^[0-9A-Za-z]{4,12}$/.test(pin)) {
-    throw new Error(label + ' PIN은 4~12자리 숫자 또는 영문이어야 해요.');
-  }
+  clearRolesCache_();
 }
 
 /* ============================== 읽기 ============================== */
@@ -595,13 +946,11 @@ function readRecords_() {
   return out;
 }
 
-/** 셀 값을 "YYYY-MM-DDTHH:mm" 문자열로 바꿉니다. */
 function toWallString_(value, tz) {
   if (value instanceof Date && !isNaN(value.getTime())) {
     return Utilities.formatDate(value, tz, "yyyy-MM-dd'T'HH:mm");
   }
   if (typeof value === 'number' && isFinite(value)) {
-    // 시간대가 없는 일련번호(엑셀·시트 직렬값) → UTC 기준으로 벽시계 그대로 읽습니다.
     var ms = Math.round((value - 25569) * 86400 * 1000);
     return Utilities.formatDate(new Date(ms), 'UTC', "yyyy-MM-dd'T'HH:mm");
   }
@@ -616,7 +965,6 @@ function normalizeDT_(value) {
   return m[1] + '-' + pad2_(m[2]) + '-' + pad2_(m[3]) + 'T' + pad2_(m[4]) + ':' + m[5];
 }
 
-/** "YYYY-MM-DDTHH:mm" → 분(minute) 정수. 시간대와 무관한 벽시계 기준. */
 function wallToMinutes_(value) {
   var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || ''));
   if (!m) return null;

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EBF7EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1B14" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>로그인 · 이랑협동조합 출결관리</title>
+<!--
+  [전환 준비본] 이랑협동조합 출결관리 로그인 화면 (attendance/login.html)
+  - 에메랄드(#2D8A4E)·민트(#EBF7EE / #4EBA74) 브랜드 톤
+  - Google + Kakao 2개 버튼 (네이버 제외 확정, 2026-12-25)
+  - 버튼 → IRANG_AUTH_GUARD.signIn('google' | 'kakao') → Supabase Auth(PKCE) → [config.auth.js].redirectTo
+  - 공개 설정: config.auth.js / 로그인 가드: auth-guard.js
+-->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --primary:#2D8A4E; --primary-dark:#1E5E35; --primary-light:#4EBA74;
+    --mint:#EBF7EE; --mint-2:#D7F3E1; --mint-strong:#B9EBC9;
+    --text:#13251B; --quiet:#4B6355; --faint:#8AA396;
+    --card:#FFFFFF; --line:rgb(19 37 27 / .10);
+    --kakao:#FEE500; --kakao-text:#191919;
+    --shadow:0 18px 50px rgb(30 94 53 / .16), 0 2px 8px rgb(30 94 53 / .08);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --primary:#4EBA74; --primary-dark:#2D8A4E; --primary-light:#7AD49B;
+      --mint: rgb(78 186 116 / .14); --mint-2: rgb(78 186 116 / .20); --mint-strong: rgb(78 186 116 / .32);
+      --text:#EAF5EE; --quiet:#B6CDBF; --faint:#7E9A8B;
+      --card:#15241C; --line: rgb(255 255 255 / .10);
+      --shadow:0 18px 50px rgb(0 0 0 / .45);
+      color-scheme: dark;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; }
+  body{
+    min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    padding:24px 16px calc(24px + env(safe-area-inset-bottom));
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color:var(--text); word-break:keep-all; overflow-wrap:break-word;
+    background:
+      radial-gradient(540px 340px at 12% 0%, var(--mint-2), transparent 70%),
+      radial-gradient(480px 340px at 100% 100%, var(--mint-2), transparent 68%),
+      linear-gradient(180deg, #F4FBF6 0%, #EAF6EF 100%);
+    -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  }
+  @media (prefers-color-scheme: dark){
+    body{ background:
+      radial-gradient(540px 340px at 12% 0%, rgb(45 138 78 / .30), transparent 70%),
+      radial-gradient(480px 340px at 100% 100%, rgb(45 138 78 / .22), transparent 68%),
+      #0C1711; }
+  }
+  .wrap{ width:100%; max-width:420px; }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:28px;
+    padding:32px 24px 24px; box-shadow:var(--shadow);
+  }
+  .brand{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; }
+  .mark{
+    width:64px; height:64px; border-radius:20px; display:grid; place-items:center;
+    background:linear-gradient(145deg, var(--primary-light) 0%, var(--primary) 52%, var(--primary-dark) 100%);
+    box-shadow:0 10px 24px rgb(45 138 78 / .35), inset 0 1px 0 rgb(255 255 255 / .35);
+  }
+  .mark svg{ width:34px; height:34px; display:block; }
+  h1{ margin:0; font-size:21px; font-weight:800; letter-spacing:-.02em; line-height:1.3; }
+  .sub{ margin:0; font-size:13.5px; color:var(--quiet); font-weight:500; line-height:1.55; }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; margin-top:2px;
+    padding:5px 11px; border-radius:999px; background:var(--mint); color:var(--primary-dark);
+    font-size:12px; font-weight:700; letter-spacing:-.01em;
+  }
+  @media (prefers-color-scheme: dark){ .chip{ color:var(--primary-light); } }
+  .chip .dot{ width:6px; height:6px; border-radius:50%; background:var(--primary-light); }
+
+  .buttons{ display:flex; flex-direction:column; gap:10px; margin-top:26px; }
+  .btn-social{
+    position:relative; display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%; height:52px; padding:0 16px; border-radius:14px; border:1px solid transparent;
+    font:inherit; font-size:15px; font-weight:700; letter-spacing:-.01em; cursor:pointer;
+    transition:transform .08s ease, box-shadow .15s ease, filter .15s ease;
+    touch-action:manipulation;
+  }
+  .btn-social:active{ transform:scale(.985); }
+  .btn-social:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+  .btn-social[disabled]{ opacity:.6; cursor:progress; }
+  .btn-social .logo{ position:absolute; left:16px; width:22px; height:22px; display:grid; place-items:center; }
+  .btn-social .logo svg{ width:22px; height:22px; display:block; }
+  .btn-google{ background:#FFFFFF; color:#1F1F1F; border-color:#DADCE0; box-shadow:0 1px 2px rgb(0 0 0 / .05); }
+  .btn-google:hover{ filter:brightness(.985); }
+  @media (prefers-color-scheme: dark){ .btn-google{ background:#F7F8F8; color:#1F1F1F; border-color:transparent; } }
+  .btn-kakao{ background:var(--kakao); color:var(--kakao-text); }
+  .btn-kakao:hover{ filter:brightness(.97); }
+
+  .notice{
+    display:flex; gap:10px; margin-top:20px; padding:13px 14px; border-radius:14px;
+    background:var(--mint); color:var(--quiet); font-size:12.5px; line-height:1.6; font-weight:500;
+  }
+  .notice svg{ width:17px; height:17px; flex:none; margin-top:2px; color:var(--primary); }
+  .notice b{ color:var(--text); font-weight:700; }
+
+  .status{ min-height:20px; margin:14px 2px 0; font-size:12.5px; line-height:1.5; color:var(--quiet); text-align:center; }
+  .status.ok{ color:var(--primary); font-weight:600; }
+  .status.err{ color:#B42318; font-weight:600; }
+  @media (prefers-color-scheme: dark){ .status.err{ color:#FF867C; } }
+
+  .foot{ margin:16px 2px 0; text-align:center; font-size:11.5px; color:var(--faint); line-height:1.6; }
+  .foot a{ color:inherit; text-decoration:none; border-bottom:1px solid var(--line); }
+  @media (max-width:360px){
+    .card{ padding:26px 18px 20px; border-radius:24px; }
+    .btn-social{ font-size:14.5px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card" aria-labelledby="login-title">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 27c0-7 3.5-12.5 10-15-1 8-4.5 13-10 15Z" fill="#FFFFFF" fill-opacity=".95"/>
+          <path d="M16 27C16 19.5 12 13.5 5.5 11c.8 8.2 4.4 13.4 10.5 16Z" fill="#FFFFFF" fill-opacity=".72"/>
+          <path d="M16 27v-9" stroke="#1E5E35" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="login-title">이랑협동조합 출결관리</h1>
+        <p class="sub">모임과 활동에 쓴 시간을 조합원이 함께 기록합니다.</p>
+      </div>
+      <span class="chip"><span class="dot"></span>조합원 전용</span>
+    </div>
+
+    <div class="buttons" role="group" aria-label="소셜 로그인">
+      <button type="button" class="btn-social btn-google" data-provider="google">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z"/>
+            <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1Z"/>
+            <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.87 8.87 4.76 12 4.76Z"/>
+          </svg>
+        </span>
+        <span>구글 계정으로 계속하기</span>
+      </button>
+
+      <button type="button" class="btn-social btn-kakao" data-provider="kakao">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="#191919" d="M12 3.2c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1.1 4c-.1.4.3.7.7.5l4.9-3.1c.2 0 .4 0 .6 0 5.2 0 9.4-3.3 9.4-7.4S17.2 3.2 12 3.2Z"/></svg>
+        </span>
+        <span>카카오로 계속하기</span>
+      </button>
+    </div>
+
+    <div class="notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div>허용된 조합원만 <b>열람·기록</b>할 수 있어요. 처음 로그인하는 조합원은 관리자 승인 뒤 이용할 수 있습니다.</div>
+    </div>
+
+    <p class="status" id="login-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="foot">이랑협동조합 · <a href="../">홈페이지로</a> · 문의는 조합 총무에게</p>
+</main>
+
+<script src="config.auth.js"></script>
+<script src="auth-guard.js"></script>
+<script>
+(function(){
+  'use strict';
+  var statusEl = document.getElementById('login-status');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.btn-social'));
+  var LABEL = { google: '구글', kakao: '카카오' };
+  var guard = window.IRANG_AUTH_GUARD;
+
+  function setStatus(msg, kind){
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  // 이미 로그인한 세션이 있으면 출결 화면으로 보낸다.
+  if (guard && typeof guard.hasSession === 'function'){
+    guard.hasSession().then(function(has){
+      if (has) window.location.replace('./');
+    });
+  }
+
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var provider = btn.getAttribute('data-provider');
+      if (!guard || typeof guard.signIn !== 'function'){
+        setStatus('로그인 설정(config.auth.js · auth-guard.js)을 불러오지 못했어요. 페이지를 새로고침해 주세요.', 'err');
+        return;
+      }
+      buttons.forEach(function(b){ b.disabled = true; });
+      setStatus(LABEL[provider] + ' 계정으로 이동합니다…', 'ok');
+      try {
+        guard.signIn(provider).catch(function(err){
+          buttons.forEach(function(b){ b.disabled = false; });
+          setStatus((err && err.message) || '로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.', 'err');
+        });
+      } catch (err) {
+        buttons.forEach(function(b){ b.disabled = false; });
+        setStatus((err && err.message) || '로그인을 시작하지 못했어요.', 'err');
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
