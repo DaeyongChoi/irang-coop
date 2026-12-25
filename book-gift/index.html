@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>🎁 크리스마스 선물 — 《AI 시대, 생각하는 힘과 질문의 기술》 | 최대용</title>
+  <meta name="description" content="최대용 작가의 첫 저서 《AI 시대, 생각하는 힘과 질문의 기술》 크리스마스 선물 페이지. 개정증보판(82쪽 · 실생활 AI 프롬프트 100선)은 선착순 100명에게 무료로, 초판(17쪽 · 판권 포함)은 누구나 무제한 무료로 받아 가세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이랑협동조합">
+  <meta property="og:title" content="🎁 크리스마스 선물 — 《AI 시대, 생각하는 힘과 질문의 기술》">
+  <meta property="og:description" content="개정증보판(82쪽 · 실생활 AI 프롬프트 100선 수록)은 선착순 100명 한정 무료, 초판(17쪽 · 판권 포함)은 누구나 무제한 무료! 최대용 작가의 첫 저서를 크리스마스 선물로 받아 가세요.">
+  <meta property="og:url" content="https://irangcoop.kr/book-gift/">
+  <meta property="og:image" content="https://irangcoop.kr/book-gift/cover-v2.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       크리스마스 선물 페이지 (/book-gift/) — 독립 스타일
+       다른 페이지(style.css / index.html / join / attendance / notice.js)와 완전히 분리되어 있습니다.
+       톤: 딥 네이비 + 샴페인 골드 + 따뜻한 크림 + 크리스마스 베리 레드
+       ============================================================ */
+    :root {
+      --cream: #FBF4E8;
+      --cream-2: #F6E9D2;
+      --card: #FFFFFF;
+      --navy: #12233F;
+      --navy-2: #1B3558;
+      --navy-3: #27497A;
+      --gold: #C2913A;
+      --gold-2: #E7C878;
+      --gold-soft: #FBF1DA;
+      --berry: #A2262B;
+      --berry-dark: #7E1B20;
+      --pine: #1E5B45;
+      --pine-soft: #E9F4EE;
+      --ink: #2B2418;
+      --muted: #6C6152;
+      --line: #EADFC8;
+      --shadow: 0 22px 48px -22px rgba(18, 35, 63, 0.32);
+      --radius: 24px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .serif { font-family: 'Noto Serif KR', 'Noto Sans KR', 'Apple SD Gothic Neo', serif; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    button { font-family: inherit; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar {
+      background: var(--navy);
+      color: #E9E2D2;
+      font-size: 0.82rem;
+      border-bottom: 1px solid rgba(231, 200, 120, 0.22);
+    }
+    .topbar .wrap {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 44px; padding-top: 6px; padding-bottom: 6px;
+    }
+    .topbar a { color: #E9E2D2; text-decoration: none; font-weight: 600; padding: 6px 2px; }
+    .topbar a:hover { color: var(--gold-2); }
+
+    /* ---------- 히어로 ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: #FFFFFF;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(231, 200, 120, 0.22), rgba(231, 200, 120, 0) 42%),
+        radial-gradient(circle at 88% 92%, rgba(162, 38, 43, 0.38), rgba(162, 38, 43, 0) 46%),
+        linear-gradient(155deg, #0D1B31 0%, #16304F 52%, #1F3D66 100%);
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.55) 1.4px, transparent 1.6px),
+        radial-gradient(rgba(231,200,120,0.5) 1.1px, transparent 1.4px),
+        radial-gradient(rgba(255,255,255,0.3) 1px, transparent 1.3px);
+      background-size: 132px 132px, 196px 196px, 88px 88px;
+      background-position: 10px 14px, 60px 70px, 30px 44px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; left: 0; right: 0; bottom: -1px; height: 46px;
+      background: linear-gradient(180deg, rgba(251,244,232,0) 0%, var(--cream) 92%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: center; gap: 28px;
+      padding: 54px 0 76px;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em;
+      color: #F3D998;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(231, 200, 120, 0.45);
+      border-radius: 999px;
+      padding: 7px 14px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 4.4vw, 3.05rem);
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      font-weight: 900;
+    }
+    .hero h1 .gold { color: var(--gold-2); }
+    .hero-sub {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      color: #C9D6EA;
+      font-weight: 500;
+    }
+    .hero-lead {
+      margin: 0 0 22px;
+      font-size: 1.04rem;
+      line-height: 1.82;
+      color: #F1EEE4;
+      max-width: 530px;
+    }
+    .hero-lead b { color: var(--gold-2); }
+    .hero-cta {
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .hero-cta a {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 46px; padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.95rem; font-weight: 800;
+      text-decoration: none;
+      transition: transform .15s ease, background .15s ease, color .15s ease;
+    }
+    .hero-cta a:hover { transform: translateY(-1px); }
+    .hero-cta .cta-main { background: linear-gradient(135deg, #E7C878, #C2913A); color: #241A06; box-shadow: 0 10px 22px -10px rgba(231, 200, 120, 0.55); }
+    .hero-cta .cta-sub { background: rgba(255,255,255,0.1); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.32); }
+
+    .cover-stack {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 3 / 4.25;
+      margin: 0 auto;
+    }
+    .cover-stack img {
+      position: absolute;
+      border-radius: 8px;
+      box-shadow: 0 24px 46px -18px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .cover-stack .cover-v1 {
+      width: 62%;
+      left: 2%;
+      top: 16%;
+      transform: rotate(-8deg);
+      opacity: 0.94;
+    }
+    .cover-stack .cover-v2 {
+      width: 72%;
+      right: 0;
+      top: 2%;
+      transform: rotate(3deg);
+      z-index: 2;
+    }
+    .cover-stack .cover-tag {
+      position: absolute; z-index: 3;
+      right: 4%; top: 0;
+      transform: translateY(-42%);
+      background: var(--berry);
+      color: #fff;
+      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 8px 18px -8px rgba(0,0,0,.5);
+      white-space: nowrap;
+    }
+
+    /* ---------- 본문 ---------- */
+    main { padding: 12px 0 30px; }
+
+    .gift-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px 30px 28px;
+      margin: 0 0 26px;
+    }
+    .gift-card--main {
+      border: 2px solid var(--gold-2);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(231, 200, 120, 0.22), rgba(231, 200, 120, 0) 34%),
+        #FFFFFF;
+    }
+    .ribbon {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, var(--berry), var(--berry-dark));
+      color: #FFFFFF;
+      font-size: 0.85rem; font-weight: 800; letter-spacing: 0.01em;
+      padding: 8px 16px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 20px -12px rgba(162, 38, 43, 0.8);
+    }
+    .ribbon--soft {
+      background: var(--pine-soft);
+      color: var(--pine);
+      box-shadow: none;
+      border: 1px solid #CFE6D8;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .card-cover {
+      position: sticky; top: 16px;
+      background: #F5EFE2;
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid var(--line);
+    }
+    .card-cover img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 14px 26px -16px rgba(18, 35, 63, .5); }
+    .card-cover figcaption {
+      margin-top: 8px; text-align: center; font-size: 0.78rem; color: var(--muted);
+    }
+
+    .card-kicker {
+      display: block;
+      font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .card-body h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+      line-height: 1.4;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+    .card-body h2 .chip {
+      display: inline-block;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.86rem; font-weight: 800;
+      background: var(--gold-soft);
+      color: #7A5512;
+      border: 1px solid var(--gold-2);
+      border-radius: 999px;
+      padding: 3px 11px;
+      vertical-align: middle;
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+    .card-desc { margin: 0 0 12px; font-size: 0.98rem; color: #3F3627; }
+    .card-points { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; }
+    .card-points li {
+      position: relative; padding-left: 22px; font-size: 0.93rem; color: #4A4032;
+    }
+    .card-points li::before {
+      content: '🎄'; position: absolute; left: 0; top: 0; font-size: 0.82rem; line-height: 1.9;
+    }
+
+    /* ---------- 실시간 남은 수량 ---------- */
+    .counter {
+      background: linear-gradient(135deg, #16304F, #1F3D66);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px 20px 16px;
+      margin: 0 0 18px;
+      border: 1px solid rgba(231, 200, 120, 0.55);
+    }
+    .counter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .counter-label { font-size: 0.86rem; font-weight: 700; color: #D6C79E; letter-spacing: 0.02em; }
+    .counter-num { font-size: 1.5rem; font-weight: 900; color: var(--gold-2); letter-spacing: -0.01em; }
+    .counter-num .counter-total { font-size: 0.95rem; font-weight: 700; color: #DCE6F5; }
+    .counter-bar {
+      height: 10px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin: 10px 0 8px;
+    }
+    .counter-bar span {
+      display: block; height: 100%; width: 100%;
+      background: linear-gradient(90deg, #E7C878, #C2913A);
+      border-radius: 999px;
+      transition: width .5s ease;
+    }
+    .counter.is-low .counter-bar span { background: linear-gradient(90deg, #F0A266, #C64B3C); }
+    .counter.is-closed .counter-bar span { width: 0 !important; }
+    .counter-note { font-size: 0.82rem; color: #C9D6EA; margin: 0; }
+    .counter.is-closed { background: linear-gradient(135deg, #4B2B2B, #6B2E2E); border-color: rgba(231, 200, 120, 0.3); }
+
+    /* ---------- 신청 폼 ---------- */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.9rem; font-weight: 700; color: #3A3122; margin-bottom: 6px; }
+    .field label .opt { font-weight: 500; color: var(--muted); font-size: 0.82rem; }
+    .field label .req { font-weight: 700; color: var(--berry); font-size: 0.82rem; }
+    .field input[type="text"],
+    .field input[type="email"] {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #FFFDF8;
+      border: 1.5px solid #DCCFB5;
+      border-radius: 14px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(194, 145, 58, 0.16); }
+    .field input::placeholder { color: #A79B85; }
+
+    .agree {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.92rem; line-height: 1.6; color: #3A3122;
+      padding: 12px 14px;
+      background: #FFFDF8;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .agree input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--berry); cursor: pointer; }
+    .linkish {
+      background: none; border: none; padding: 0 2px; margin: 0;
+      color: #8A5A12; font-size: 0.86rem; font-weight: 700;
+      text-decoration: underline; cursor: pointer;
+    }
+    .privacy-box {
+      background: #FBF6EA;
+      border: 1px dashed #D9C9A6;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: #5B4F3B;
+      line-height: 1.7;
+      margin: 0 0 12px;
+    }
+    .privacy-box ul { margin: 0; padding-left: 18px; }
+
+    .hp-field { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+    .btn-gift {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #B22B30 0%, #8C1D22 100%);
+      box-shadow: 0 14px 26px -14px rgba(162, 38, 43, 0.85);
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+    }
+    .btn-gift:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 18px 30px -14px rgba(162, 38, 43, 0.9); }
+    .btn-gift:disabled { opacity: 0.65; cursor: wait; }
+    .form-note {
+      margin: 10px 0 0;
+      font-size: 0.86rem; color: var(--muted); text-align: center;
+    }
+    .form-note b { color: #8A5A12; }
+    .form-status {
+      margin: 12px 0 0; padding: 12px 14px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 600; line-height: 1.6;
+    }
+    .form-status.is-error { background: #FDECEA; color: #9B1C1C; border: 1px solid #F3C4BE; }
+    .form-status.is-ok { background: var(--pine-soft); color: var(--pine); border: 1px solid #C9E5D8; }
+
+    /* ---------- 완료 / 마감 ---------- */
+    .done-box, .closed-box {
+      border-radius: 18px;
+      padding: 22px 22px 20px;
+      text-align: center;
+    }
+    .done-box { background: linear-gradient(180deg, #F2F9F5, #FFFFFF); border: 1.5px solid #BFE0CE; }
+    .closed-box { background: linear-gradient(180deg, #FBF3E4, #FFFFFF); border: 1.5px solid var(--gold-2); }
+    .done-icon, .closed-icon { font-size: 2.2rem; line-height: 1; margin-bottom: 8px; }
+    .done-box h3, .closed-box h3 { margin: 0 0 8px; font-size: 1.25rem; color: var(--navy); }
+    .done-box p, .closed-box p { margin: 0 0 8px; font-size: 0.95rem; color: #3F3627; }
+    .done-box .done-seq { font-weight: 900; color: var(--berry); }
+    .btn-soft, .btn-gold, .btn-outline {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 50px; padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 0.96rem; font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease, color .15s ease;
+    }
+    .btn-soft { background: #EEF4F0; color: var(--pine); border: 1px solid #CFE6D8; margin-top: 6px; font-size: 0.88rem; min-height: 44px; }
+    .btn-soft:hover { background: #DFF0E6; }
+    .btn-gold { background: linear-gradient(135deg, #E7C878, #C2913A); color: #241A06; width: 100%; margin: 8px 0 6px; }
+    .btn-gold:hover { transform: translateY(-1px); }
+    .btn-outline { background: #FFFFFF; color: var(--navy); border: 2px solid var(--navy); width: 100%; }
+    .btn-outline:hover { background: var(--navy); color: #FFFFFF; }
+
+    .fine { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
+
+    /* ---------- 유페이퍼 안내 (항상 표시) ---------- */
+    .upaper-strip {
+      margin-top: 20px;
+      padding: 16px 18px;
+      background: #FBF6EA;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .upaper-strip .ups-title { font-size: 0.88rem; font-weight: 800; color: #7A5512; display: block; margin-bottom: 8px; }
+    .upaper-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .upaper-links a {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.85rem; font-weight: 700;
+      text-decoration: none;
+      color: #5F4610;
+      background: #FFFFFF;
+      border: 1px solid #E2D1AC;
+      border-radius: 999px;
+      padding: 7px 12px;
+    }
+    .upaper-links a:hover { background: var(--gold-soft); }
+
+    /* ---------- 초판 카드 ---------- */
+    .gift-card--free .card-grid { grid-template-columns: 170px minmax(0, 1fr); }
+    .dl-row { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .sub-link { font-size: 0.86rem; color: #7A5512; font-weight: 700; text-decoration: underline; }
+    .sub-link:hover { color: var(--berry); }
+
+    /* ---------- 독서 후기 ---------- */
+    .review-ask {
+      margin: 6px 0 26px;
+      padding: 26px 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #16304F, #27497A);
+      color: #FFFFFF;
+      border: 1px solid rgba(231, 200, 120, 0.45);
+      text-align: center;
+    }
+    .review-ask h2 { margin: 0 0 8px; font-size: clamp(1.2rem, 2.4vw, 1.5rem); color: var(--gold-2); }
+    .review-ask p { margin: 0 0 14px; font-size: 0.98rem; color: #EDF1F8; }
+    .review-ask p b { color: var(--gold-2); }
+    .review-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .review-links a {
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+      font-size: 0.86rem; font-weight: 700;
+      color: #FFF7E4;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(231, 200, 120, 0.55);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+    .review-links a:hover { background: rgba(231, 200, 120, 0.22); }
+
+    /* ---------- 저자 ---------- */
+    .author {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      margin: 0 0 26px;
+      box-shadow: var(--shadow);
+    }
+    .author-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .author-avatar {
+      flex: none;
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #16304F, #2E5586);
+      color: var(--gold-2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.6rem; font-weight: 900;
+    }
+    .author h2 { margin: 0; font-size: 1.3rem; color: var(--navy); }
+    .author .alias { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .author p { margin: 0 0 10px; font-size: 0.95rem; color: #3F3627; }
+    .author ul { margin: 0 0 12px; padding-left: 18px; font-size: 0.92rem; color: #4A4032; }
+    .author ul li { margin-bottom: 4px; }
+    .author .motto {
+      margin: 12px 0 16px;
+      padding: 12px 16px;
+      border-left: 4px solid var(--gold);
+      background: #FBF6EA;
+      border-radius: 0 12px 12px 0;
+      font-family: 'Noto Serif KR', serif;
+      font-size: 0.98rem;
+      color: #5A4718;
+    }
+    .author-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .author-links a {
+      display: inline-flex; align-items: center; gap: 4px;
+      text-decoration: none;
+      font-size: 0.86rem; font-weight: 700;
+      color: var(--navy);
+      background: #F4F6FA;
+      border: 1px solid #D5DDEA;
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+    .author-links a:hover { background: #E8EEF7; }
+
+    /* ---------- 푸터 ---------- */
+    footer {
+      border-top: 1px solid var(--line);
+      background: #F5EEDF;
+      padding: 22px 0 34px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer .wrap { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
+    footer a { color: #5F4610; font-weight: 700; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ---------- 반응형 ---------- */
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 22px; padding: 34px 0 56px; }
+      .cover-stack { max-width: 300px; }
+      .hero-lead { max-width: none; }
+      .card-grid, .gift-card--free .card-grid { grid-template-columns: 1fr; gap: 18px; }
+      .card-cover { position: static; max-width: 210px; margin: 0 auto; }
+      .gift-card--free .card-cover { max-width: 160px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 14px; }
+      .gift-card { padding: 22px 16px 20px; border-radius: 20px; }
+      .hero h1 { font-size: clamp(1.65rem, 7.4vw, 2.05rem); }
+      .hero-lead { font-size: 0.96rem; }
+      .hero-cta a { flex: 1 1 auto; }
+      .cover-stack { max-width: 260px; }
+      .cover-stack .cover-tag { font-size: 0.7rem; padding: 5px 10px; }
+      .counter { padding: 15px 16px 13px; }
+      .counter-num { font-size: 1.32rem; }
+      .review-ask, .author { padding: 22px 16px 20px; }
+      .author-head { gap: 10px; }
+      .author-avatar { width: 48px; height: 48px; font-size: 1.3rem; }
+      .topbar .wrap { font-size: 0.76rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="wrap">
+      <a href="../" aria-label="이랑협동조합 홈으로">← 이랑협동조합 홈</a>
+      <a href="https://cdaeyong.upaper.kr/" target="_blank" rel="noopener">유페이퍼 작가 페이지 ↗</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <div class="hero-eyebrow">🎄 2026 크리스마스 선물 · MERRY CHRISTMAS</div>
+        <h1>AI 시대,<br><span class="gold">생각하는 힘</span>과 <span class="gold">질문의 기술</span></h1>
+        <p class="hero-sub">소크라테스의 산파술부터 디지털 윤리와 바이브 코딩까지</p>
+        <p class="hero-lead">
+          최대용 작가의 첫 저서를 <b>크리스마스 선물</b>로 준비했습니다.<br>
+          <b>개정증보판</b>(82쪽 · 실생활 AI 프롬프트 100선 수록)은 <b>선착순 100명</b>에게 무료로,
+          <b>초판</b>(17쪽 · 판권 포함)은 누구나 무제한 무료로 받아 가세요.
+        </p>
+        <div class="hero-cta">
+          <a class="cta-main" href="#gift-v2">🎁 선착순 100명 선물 받기</a>
+          <a class="cta-sub" href="#gift-v1">📖 초판 무료 다운로드</a>
+        </div>
+      </div>
+      <div class="cover-stack" aria-hidden="true">
+        <img class="cover-v1" src="cover-v1.jpg" alt="" width="440" height="622" loading="lazy" decoding="async">
+        <img class="cover-v2" src="cover-v2.jpg" alt="" width="660" height="933" decoding="async">
+        <span class="cover-tag">개정증보판 · 선착순 100명</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <!-- ======================= 카드 1: 개정증보판 (선착순 100명) ======================= -->
+      <article class="gift-card gift-card--main" id="gift-v2">
+        <div class="ribbon">🎅 선착순 100명 한정 무료</div>
+        <div class="card-grid">
+          <figure class="card-cover">
+            <img src="cover-v2.jpg" alt="《AI 시대, 생각하는 힘과 질문의 기술》 개정증보판 표지" width="440" height="622" loading="lazy" decoding="async">
+            <figcaption>개정증보판 · 82쪽</figcaption>
+          </figure>
+
+          <div class="card-body">
+            <span class="card-kicker">CHRISTMAS GIFT · REVISED EDITION</span>
+            <h2>개정증보판 <span class="chip">82쪽 · 프롬프트 100선 수록</span></h2>
+            <p class="card-desc">
+              초판의 5부 14장 뼈대에 <b>오늘의 현장 · 아쉬운 질문 vs 좋은 질문 · 사유 워크숍 · 실천 체크리스트</b>를 더하고,
+              부록 <b>실생활 AI 프롬프트 100선</b>(#001~#100)을 담았습니다.
+            </p>
+            <ul class="card-points">
+              <li>소크라테스의 산파술 · 데카르트의 방법적 회의 · 디지털 윤리 · 인문학적 인성 · 바이브 코딩</li>
+              <li>오늘 아침에 복사해 바로 쓸 수 있는 실생활 AI 프롬프트 100선 (8개 분야)</li>
+              <li>선착순 100명에게만 <b>이메일 자동 발송</b> — 순번이 차면 자동으로 마감됩니다</li>
+            </ul>
+
+            <!-- 실시간 남은 수량 -->
+            <div class="counter" id="counterBox" aria-live="polite">
+              <div class="counter-top">
+                <span class="counter-label">🎁 실시간 남은 수량</span>
+                <strong class="counter-num">남은 수량 <span id="remainNum">–</span> <span class="counter-total">/ <span id="remainTotal">100</span>명</span></strong>
+              </div>
+              <div class="counter-bar" role="presentation"><span id="counterFill"></span></div>
+              <p class="counter-note" id="counterNote">남은 수량을 불러오고 있어요…</p>
+            </div>
+
+            <!-- 신청 폼 -->
+            <form id="giftForm" novalidate autocomplete="on">
+              <div class="field">
+                <label for="giftName">이름 <span class="opt">(선택 — 메일 인사말에 사용됩니다)</span></label>
+                <input id="giftName" name="name" type="text" maxlength="30" placeholder="예: 홍길동" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="giftEmail">이메일 <span class="req">(필수)</span></label>
+                <input id="giftEmail" name="email" type="email" required maxlength="120" placeholder="선물을 받으실 이메일 주소" autocomplete="email" inputmode="email">
+              </div>
+
+              <label class="agree" for="giftAgree">
+                <input type="checkbox" id="giftAgree" name="agree">
+                <span>개인정보 수집·발송 안내에 동의합니다. <button type="button" class="linkish" id="privacyToggle" aria-expanded="false" aria-controls="privacyBox">내용 보기</button></span>
+              </label>
+              <div class="privacy-box" id="privacyBox" hidden>
+                <ul>
+                  <li><b>수집 항목</b>: 이름(선택), 이메일(필수)</li>
+                  <li><b>수집·이용 목적</b>: 크리스마스 선물 개정증보판 PDF 이메일 발송 및 발송 확인</li>
+                  <li><b>보유·이용 기간</b>: 발송 완료 후 30일 이내 파기</li>
+                  <li><b>동의 거부 권리</b>: 동의를 거부하실 수 있으며, 이 경우 선물 신청이 제한됩니다.</li>
+                  <li>수집한 정보는 위 목적 외에 사용하거나 제3자에게 제공하지 않습니다.</li>
+                </ul>
+              </div>
+
+              <div class="hp-field" aria-hidden="true">
+                <label for="giftWebsite">website</label>
+                <input id="giftWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+              </div>
+
+              <button type="submit" id="giftSubmit" class="btn-gift">🎁 선착순 신청하고 PDF 받기</button>
+              <p class="form-note">신청하신 이메일로 <b>PDF 파일(3.4MB)</b>을 바로 보내드립니다.</p>
+              <p class="form-status" id="giftStatus" hidden role="status" aria-live="polite"></p>
+            </form>
+
+            <!-- 신청 완료 -->
+            <div class="done-box" id="giftDone" hidden>
+              <div class="done-icon">🎁</div>
+              <h3 id="doneTitle">선물 신청이 완료되었습니다!</h3>
+              <p id="doneMessage">신청하신 이메일로 PDF 파일(3.4MB)을 바로 보내드립니다.</p>
+              <p class="fine">메일이 보이지 않으면 스팸함도 한 번 확인해 주세요.</p>
+              <button type="button" class="btn-soft" id="giftAgain">다른 이메일로 신청하기</button>
+            </div>
+
+            <!-- 100명 마감 -->
+            <div class="closed-box" id="giftClosed" hidden>
+              <div class="closed-icon">🎄</div>
+              <h3>선착순 100명이 마감되었습니다!</h3>
+              <p>따뜻한 관심에 진심으로 감사드립니다. 아쉽게 선착순을 놓치셨다면 <b>유페이퍼</b>에서 만나보세요.</p>
+              <a class="btn-gold" href="https://cdaeyong.upaper.kr/content/1236904" target="_blank" rel="noopener">📚 유페이퍼에서 개정증보판 보기 (9,900원) ↗</a>
+              <p class="fine">※ 유페이퍼 정식 판매 심사 진행 중일 수 있습니다.</p>
+            </div>
+
+            <!-- 유페이퍼 안내 (마감 전·후 항상 표시) -->
+            <div class="upaper-strip">
+              <span class="ups-title">📚 유페이퍼에서도 만나실 수 있어요</span>
+              <div class="upaper-links">
+                <a href="https://cdaeyong.upaper.kr/content/1236904" target="_blank" rel="noopener">개정증보판 · 9,900원 ↗</a>
+                <a href="https://cdaeyong.upaper.kr/content/1236902" target="_blank" rel="noopener">초판 · 무료 ↗</a>
+                <a href="https://cdaeyong.upaper.kr/" target="_blank" rel="noopener">작가 페이지 ↗</a>
+              </div>
+              <p class="fine">※ 유페이퍼 정식 판매 심사 진행 중일 수 있습니다.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ======================= 카드 2: 초판 (누구나 무제한 무료) ======================= -->
+      <article class="gift-card gift-card--free" id="gift-v1">
+        <div class="ribbon ribbon--soft">🎁 누구나 무제한 무료</div>
+        <div class="card-grid">
+          <figure class="card-cover">
+            <img src="cover-v1.jpg" alt="《AI 시대, 생각하는 힘과 질문의 기술》 초판 표지" width="440" height="622" loading="lazy" decoding="async">
+            <figcaption>초판 · 17쪽</figcaption>
+          </figure>
+          <div class="card-body">
+            <span class="card-kicker">FIRST EDITION · FREE FOR EVERYONE</span>
+            <h2>초판 <span class="chip">17쪽 · 무료</span></h2>
+            <p class="card-desc">
+              《AI 시대, 생각하는 힘과 질문의 기술》 초판입니다. 프롤로그 · 5부 14장 · 에필로그 · 부록 3편을
+              표지와 삽화 7점과 함께 담은 <b>17쪽 PDF(판권 포함)</b>로, <b>누구든지 몇 번이든 무료로</b> 받아 가실 수 있습니다.
+            </p>
+            <ul class="card-points">
+              <li>소크라테스의 산파술부터 디지털 윤리와 바이브 코딩까지 — 책의 뼈대를 한눈에</li>
+              <li>선착순 마감 없이 <b>무제한 무료 다운로드</b></li>
+              <li>유페이퍼에서도 무료로 보실 수 있습니다</li>
+            </ul>
+            <div class="dl-row">
+              <a class="btn-outline" href="https://drive.google.com/file/d/1ep0qLJOCUxPuTOXu3B4tX5BC8ao_wtbj/view" target="_blank" rel="noopener">📥 초판 PDF 무료 다운로드 (구글 드라이브) ↗</a>
+              <a class="sub-link" href="https://drive.google.com/uc?export=download&amp;id=1ep0qLJOCUxPuTOXu3B4tX5BC8ao_wtbj" target="_blank" rel="noopener">바로 내려받기(파일 저장) →</a>
+              <span class="fine">※ 구글 드라이브가 열리면 오른쪽 위 <b>다운로드</b> 버튼을 누르세요. (PDF · 6.9MB · 로그인 불필요)</span>
+              <span class="fine">유페이퍼 무료 초판: <a class="sub-link" href="https://cdaeyong.upaper.kr/content/1236902" target="_blank" rel="noopener">cdaeyong.upaper.kr/content/1236902 ↗</a> · <span>유페이퍼 정식 판매 심사 진행 중일 수 있습니다.</span></span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ======================= 독서 후기 부탁 ======================= -->
+      <section class="review-ask" aria-labelledby="reviewTitle">
+        <h2 id="reviewTitle">💌 읽어 보신 뒤, 짧은 독서 후기 부탁드려요</h2>
+        <p>
+          읽어 보신 뒤 짧은 <b>독서 후기나 소감</b>을 <b>SNS 댓글 · 유페이퍼 · 이메일</b>로 남겨 주시면 큰 힘이 됩니다! 😊
+        </p>
+        <div class="review-links">
+          <a href="mailto:cdaeyong@gmail.com?subject=%5B%EB%8F%85%EC%84%9C%20%ED%9B%84%EA%B8%B0%5D%20AI%20%EC%8B%9C%EB%8C%80%2C%20%EC%83%9D%EA%B0%81%ED%95%98%EB%8A%94%20%ED%9E%98%EA%B3%BC%20%EC%A7%88%EB%AC%B8%EC%9D%98%20%EA%B8%B0%EC%88%A0">📧 이메일로 후기 보내기</a>
+          <a href="https://cdaeyong.upaper.kr/content/1236904" target="_blank" rel="noopener">📚 유페이퍼 개정증보판</a>
+          <a href="https://cdaeyong.upaper.kr/content/1236902" target="_blank" rel="noopener">📚 유페이퍼 초판</a>
+        </div>
+      </section>
+
+      <!-- ======================= 저자 소개 ======================= -->
+      <section class="author" aria-labelledby="authorTitle">
+        <div class="author-head">
+          <div class="author-avatar" aria-hidden="true">최</div>
+          <div>
+            <h2 id="authorTitle">저자 최대용</h2>
+            <div class="alias">광명최짱 · 스마트 시니어플래너</div>
+          </div>
+        </div>
+        <p>
+          서울과학기술대학교 기계공학과를 졸업하고 약 11년간 ICT 엔지니어·PM으로 일했습니다.
+          지금은 주민센터 6070 어르신 스마트폰·AI 교실과 17살 학생 AI 수업, 교원 연수·조직 워크숍에서
+          <b>AI 리터러시와 디지털 윤리</b>를 가르치고 있습니다.
+        </p>
+        <ul>
+          <li>리봄AI마케팅연구소 대표 · 이랑협동조합 이사장(설립 추진)</li>
+          <li>김대중재단 AI위원회 위원 · 디지털윤리지도사 1급(IEQ)</li>
+          <li>한국방송통신대학교 식품영양학과 3학년 휴학 중</li>
+        </ul>
+        <p class="motto">“AI 시대일수록 기술보다 생각하는 힘, 질문하는 힘, 그리고 도덕·윤리와 인문학이 가장 중요합니다.”</p>
+        <div class="author-links">
+          <a href="https://cdaeyong.upaper.kr/" target="_blank" rel="noopener">📚 유페이퍼 작가 페이지 ↗</a>
+          <a href="../">🏠 이랑협동조합 홈으로</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div>© 2026 최대용 · 《AI 시대, 생각하는 힘과 질문의 기술》 크리스마스 선물 페이지</div>
+      <div>
+        <a href="../">irangcoop.kr 홈으로</a> ·
+        <a href="https://cdaeyong.upaper.kr/" target="_blank" rel="noopener">유페이퍼 작가 페이지</a>
+      </div>
+      <div class="fine">※ 초판은 누구나 무제한 무료, 개정증보판은 선착순 100명 한정 무료입니다. 무단 재배포는 삼가 주세요.</div>
+    </div>
+  </footer>
+
+  <script>
+    // ============================================================
+    // 크리스마스 선물 페이지 (/book-gift/) — 선착순 100명 신청 스크립트
+    //   · GET  .../exec?action=book_gift_status  (JSONP) → 남은 수량
+    //   · POST .../exec (text/plain JSON) { action: 'book_gift_apply', ... }
+    //   ※ 홈페이지 문의·조합원가입 신청서와 같은 Apps Script 웹 앱 배포 URL 을 사용합니다.
+    // ============================================================
+    (function () {
+      var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxzVKbaPTI9lo3Bj5DNi_8a8NK93HQRlCzdasq_sKBoBrKByUHozoA3fdT_N3Q1cZK2/exec';
+      var LIMIT = 100;
+      var TIMEOUT_MS = 25000;
+
+      function byId(id) { return document.getElementById(id); }
+
+      var ui = {
+        remainNum: byId('remainNum'),
+        remainTotal: byId('remainTotal'),
+        counterFill: byId('counterFill'),
+        counterNote: byId('counterNote'),
+        counterBox: byId('counterBox'),
+        form: byId('giftForm'),
+        submit: byId('giftSubmit'),
+        status: byId('giftStatus'),
+        done: byId('giftDone'),
+        doneTitle: byId('doneTitle'),
+        doneMessage: byId('doneMessage'),
+        closed: byId('giftClosed'),
+        again: byId('giftAgain'),
+        name: byId('giftName'),
+        email: byId('giftEmail'),
+        agree: byId('giftAgree'),
+        hp: byId('giftWebsite'),
+        privacyToggle: byId('privacyToggle'),
+        privacyBox: byId('privacyBox')
+      };
+
+      var state = { closed: false, loaded: false };
+
+      function setCounter(limit, remaining) {
+        var lim = Number(limit) || LIMIT;
+        var rem = Math.max(0, Number(remaining));
+        if (isNaN(rem)) rem = 0;
+        ui.remainNum.textContent = rem;
+        ui.remainTotal.textContent = lim;
+        ui.counterFill.style.width = Math.round((rem / lim) * 100) + '%';
+        ui.counterBox.classList.toggle('is-low', rem > 0 && rem <= 10);
+      }
+
+      function afterApplyCounter(data) {
+        if (data.limit === undefined && data.remaining === undefined) return;
+        var lim = Number(data.limit) || LIMIT;
+        var rem = Math.max(0, Number(data.remaining));
+        setCounter(lim, rem);
+        if (rem <= 0) {
+          state.closed = true;
+          ui.counterBox.classList.add('is-closed');
+          ui.counterNote.textContent = '선착순 100명이 마감되었습니다. 유페이퍼에서 만나보세요.';
+        } else {
+          ui.counterNote.textContent = '남은 수량은 실시간으로 갱신됩니다. 선착순 100명이 마감되면 자동으로 신청이 닫힙니다.';
+        }
+      }
+
+      function renderStatus(data) {
+        if (!data || data.ok === false) {
+          ui.counterNote.textContent = '남은 수량을 불러오지 못했습니다. 새로고침하거나 그대로 신청해 주세요.';
+          return;
+        }
+        state.loaded = true;
+        setCounter(data.limit, data.remaining);
+        if (data.closed || Number(data.remaining) <= 0) {
+          showClosed();
+        } else {
+          ui.counterNote.textContent = '남은 수량은 실시간으로 갱신됩니다. 선착순 100명이 마감되면 자동으로 신청이 닫힙니다.';
+        }
+      }
+
+      function showClosed() {
+        state.closed = true;
+        ui.counterBox.classList.add('is-closed');
+        ui.remainNum.textContent = '0';
+        ui.counterFill.style.width = '0%';
+        ui.counterNote.textContent = '선착순 100명이 마감되었습니다. 유페이퍼에서 만나보세요.';
+        ui.form.hidden = true;
+        ui.done.hidden = true;
+        ui.closed.hidden = false;
+      }
+
+      function setStatus(kind, message) {
+        if (!ui.status) return;
+        ui.status.textContent = message || '';
+        ui.status.className = 'form-status' + (kind === 'error' ? ' is-error' : (kind === 'ok' ? ' is-ok' : ''));
+        ui.status.hidden = !message;
+      }
+
+      function showDone(data, isDup) {
+        ui.form.hidden = true;
+        ui.closed.hidden = true;
+        ui.done.hidden = false;
+        if (isDup) {
+          ui.doneTitle.textContent = '이미 신청하신 이메일입니다';
+          ui.doneMessage.textContent = (data.seq ? data.seq + '번째 선물로 이미 신청하셨어요. ' : '') + '앞서 보내드린 메일함(스팸함 포함)을 확인해 주세요.';
+        } else if (data.emailSent) {
+          ui.doneTitle.textContent = '🎁 선물 신청이 완료되었습니다!';
+          ui.doneMessage.innerHTML = '';
+          if (data.seq) {
+            var s = document.createElement('span');
+            s.className = 'done-seq';
+            s.textContent = data.seq + '번째 선물';
+            ui.doneMessage.appendChild(s);
+            ui.doneMessage.appendChild(document.createTextNode(' 신청이 완료되었어요. '));
+          }
+          var strong = document.createElement('b');
+          strong.textContent = '신청하신 이메일로 PDF 파일(3.4MB)을 바로 보내드립니다.';
+          ui.doneMessage.appendChild(strong);
+        } else if (data.queued) {
+          ui.doneTitle.textContent = '🎁 순번이 확보되었습니다!';
+          ui.doneMessage.textContent = data.message || '100명 순번 확보 완료! 일일 발송 한도로 인해 순차 발송됩니다.';
+        } else {
+          ui.doneTitle.textContent = '신청이 접수되었습니다';
+          ui.doneMessage.textContent = data.message || '확인 후 순차적으로 보내드리겠습니다.';
+        }
+        try { ui.done.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { ui.done.scrollIntoView(); }
+      }
+
+      // ---------- 남은 수량 불러오기 (JSONP: CORS 걱정 없이 동작) ----------
+      function loadStatus() {
+        if (state.closed) return;
+        var cbName = 'bookGiftStatus_' + Math.floor(Math.random() * 1e9);
+        var settled = false;
+        var script = document.createElement('script');
+
+        function cleanup() {
+          if (script && script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[cbName] = function (data) {
+          settled = true;
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          cleanup();
+          renderStatus(data);
+        };
+        script.src = ENDPOINT + '?action=book_gift_status&callback=' + cbName + '&t=' + Date.now();
+        script.async = true;
+        script.onerror = function () {
+          if (settled) return;
+          cleanup();
+          ui.counterNote.textContent = '남은 수량을 불러오지 못했습니다. 새로고침하거나 그대로 신청해 주세요.';
+        };
+        document.body.appendChild(script);
+
+        setTimeout(function () {
+          if (settled) return;
+          try { delete window[cbName]; } catch (e) {}
+          cleanup();
+        }, 10000);
+      }
+
+      // ---------- 신청 제출 ----------
+      function handleSubmit(ev) {
+        if (ev) ev.preventDefault();
+        if (!ui.submit || ui.submit.disabled || state.closed) return;
+
+        var name = ui.name.value.trim();
+        var email = ui.email.value.trim();
+        var agree = !!ui.agree.checked;
+        var hp = ui.hp ? ui.hp.value : '';
+
+        if (!email) { alert('선물을 받으실 이메일 주소를 입력해 주세요.'); ui.email.focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('이메일 주소 형식을 확인해 주세요.'); ui.email.focus(); return; }
+        if (!agree) { alert('개인정보 수집·발송 안내에 동의해 주세요.'); ui.agree.focus(); return; }
+
+        var payload = {
+          action: 'book_gift_apply',
+          name: name,
+          email: email,
+          agree: true,
+          website: hp,
+          page: window.location.href,
+          submittedAt: new Date().toISOString()
+        };
+
+        var original = ui.submit.textContent;
+        ui.submit.disabled = true;
+        ui.submit.textContent = '🎁 선물을 준비하고 있어요… 잠시만 기다려 주세요';
+        setStatus('', '');
+
+        var controller = (typeof AbortController === 'function') ? new AbortController() : null;
+        var timeoutId = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
+        var url = ENDPOINT + (ENDPOINT.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+        var opts = {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        };
+        if (controller) opts.signal = controller.signal;
+
+        fetch(url, opts).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        }).then(function (txt) {
+          var data = null;
+          try { data = JSON.parse(txt); } catch (e) {}
+          if (!data) throw new Error('신청 응답을 확인하지 못했습니다.');
+
+          if (data.limit !== undefined || data.count !== undefined) {
+            afterApplyCounter(data);
+          }
+
+          if (data.ok === false) {
+            throw new Error(data.error || '신청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+          }
+          if (data.already_applied) { showDone(data, true); return; }
+          if (data.emailSent || data.queued) { showDone(data, false); return; }
+          if (data.closed) { showClosed(); return; }
+          showDone(data, false);
+        }).catch(function (err) {
+          var raw = err && err.message ? String(err.message) : '';
+          var isTimeout = err && (err.name === 'AbortError' || /timeout|aborted/i.test(raw));
+          if (isTimeout) {
+            setStatus('error', '응답이 늦어져 신청 결과를 확인하지 못했습니다. 잠시 후 다시 시도해 주시거나, 이미 신청하셨다면 메일함을 확인해 주세요.');
+          } else if (!raw || /^(HTTP \d+|Failed to fetch|Load failed|NetworkError|신청 응답을 확인하지 못했습니다\.)/i.test(raw)) {
+            setStatus('error', '신청 중 문제가 발생했습니다. 잠시 후 다시 시도해 주시거나 cdaeyong@gmail.com 으로 알려 주세요.');
+          } else {
+            setStatus('error', raw);
+          }
+        }).then(function () {
+          clearTimeout(timeoutId);
+          ui.submit.disabled = false;
+          ui.submit.textContent = original;
+        });
+      }
+
+      // ---------- 초기화 ----------
+      document.addEventListener('DOMContentLoaded', function () {
+        if (ui.form) ui.form.addEventListener('submit', handleSubmit);
+
+        if (ui.privacyToggle && ui.privacyBox) {
+          ui.privacyToggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var willShow = ui.privacyBox.hidden;
+            ui.privacyBox.hidden = !willShow;
+            ui.privacyToggle.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+            ui.privacyToggle.textContent = willShow ? '내용 닫기' : '내용 보기';
+          });
+        }
+
+        if (ui.again) {
+          ui.again.addEventListener('click', function () {
+            ui.done.hidden = true;
+            ui.closed.hidden = true;
+            ui.form.hidden = false;
+            ui.form.reset();
+            setStatus('', '');
+            if (state.closed) { showClosed(); return; }
+            loadStatus();
+            try { ui.email.focus(); } catch (e) {}
+          });
+        }
+
+        loadStatus();
+
+        // 다른 탭에 다녀오면 남은 수량을 다시 확인
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) loadStatus();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -359,6 +359,23 @@
   }
   .noscript{ margin:12px 0; padding:12px 14px; border-radius:12px; background:var(--card); font-size:14px; }
 
+  /* ---- login gate (소셜 로그인 확인 전 화면) ---- */
+  .gate{ min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  .gate-card{
+    width:100%; max-width:400px; padding:30px 22px 22px; border-radius:24px;
+    background:var(--card); border:1px solid var(--line); text-align:center;
+    box-shadow:0 12px 40px rgb(0 0 0 / .10);
+  }
+  .gate-mark{
+    width:56px; height:56px; margin:0 auto 12px; border-radius:18px; display:grid; place-items:center;
+    background:linear-gradient(145deg,#4EBA74,#2D8A4E 55%,#1E5E35); color:#fff; font-size:26px;
+  }
+  .gate-card h1{ margin:0; font-size:19px; font-weight:800; letter-spacing:-.02em; }
+  .gate-msg{ margin:10px 2px 0; font-size:14px; font-weight:600; line-height:1.6; color:var(--quiet); }
+  .gate-msg.err{ color:var(--red); }
+  .gate-actions{ display:flex; flex-direction:column; gap:8px; margin-top:18px; }
+  .gate-foot{ margin:16px 0 0; font-size:12px; color:var(--faint); line-height:1.55; }
+
   /* ---- auth (권한 상태 · 로그인) ---- */
   [hidden]{ display:none !important; }
   .auth-bar{
@@ -383,15 +400,11 @@
     transition: transform 120ms ease-out;
   }
   .auth-btn:active{ transform:scale(.97); }
-  .auth-btn.primary{ background:var(--key); color:var(--on-key); }
   .view-only-note{
     margin:0; padding:12px 16px;
     background:var(--card); border-radius:16px;
     font-size:13.5px; font-weight:600; line-height:1.5; color:var(--amber);
   }
-  .auth-panel{ margin-top:0; }
-  .auth-panel h2{ margin-bottom:10px; }
-
   /* ---- admin (권한 관리) ---- */
   .admin-card{ margin-top:12px; }
   .admin-card .cfg-help{ margin-top:0; }
@@ -419,10 +432,6 @@
   }
   .admin-toggle:active{ transform:scale(.97); }
   .admin-toggle:disabled{ opacity:.55; cursor:default; }
-  .admin-sub{ margin:18px 0 0; font-size:14px; font-weight:700; letter-spacing:-.01em; }
-  .admin-pin-row{ display:flex; gap:8px; align-items:stretch; margin-top:8px; }
-  .admin-pin-row .control{ flex:1; min-width:0; }
-  .admin-pin-row .btn-a{ flex:none; min-height:48px; }
 
   /* ---- wide ---- */
   @media (min-width: 780px){
@@ -441,7 +450,19 @@
 </style>
 </head>
 <body>
-<div class="page">
+<section class="gate" id="auth-gate" aria-live="polite">
+  <div class="gate-card">
+    <div class="gate-mark" aria-hidden="true">🌿</div>
+    <h1>이랑협동조합 출결관리</h1>
+    <p class="gate-msg" id="gate-msg">로그인을 확인하는 중…</p>
+    <div class="gate-actions" id="gate-actions" hidden>
+      <button type="button" class="btn-main" id="gate-retry-btn">다시 확인</button>
+      <button type="button" class="btn-cancel" id="gate-logout-btn">다른 계정으로 로그인</button>
+    </div>
+    <p class="gate-foot">조합원 전용 · 허용된 조합원만 열람·기록할 수 있어요.</p>
+  </div>
+</section>
+<div class="page" id="app-page" hidden>
   <header class="head">
     <a class="crumb" href="../">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
@@ -454,7 +475,7 @@
   <section class="hero" aria-label="팀 전체 현황">
     <div class="hero-top">
       <div class="hero-label">팀 전체 투자시간</div>
-      <span class="pill" id="mode-pill"><span class="dot"></span><span id="pill-text">이 브라우저 저장 모드 · 공유 시트 연동 가능</span></span>
+      <span class="pill" id="mode-pill"><span class="dot"></span><span id="pill-text">공유 시트와 동기화 중…</span></span>
     </div>
     <div class="hero-big"><span id="total-hours">0</span><span class="hero-unit">시간</span></div>
     <div class="hero-sub">참여 <b id="total-count">0</b>회 · <b id="total-members">8</b>명 중 <b id="active-members">0</b>명 기록</div>
@@ -465,68 +486,11 @@
   </div>
 
   <section class="auth-bar" id="auth-bar" aria-label="권한 상태">
-    <span class="role-badge" id="role-badge">👁️ 보기 전용</span>
-    <button type="button" class="auth-btn primary" id="auth-login-btn">🔐 관리자/부관리자 로그인</button>
-    <button type="button" class="auth-btn" id="auth-logout-btn" hidden>보기 전용으로 전환(로그아웃)</button>
+    <span class="role-badge" id="role-badge">👁️ 확인 중…</span>
+    <button type="button" class="auth-btn" id="auth-logout-btn">로그아웃</button>
   </section>
 
-  <div class="card auth-panel" id="auth-panel" hidden>
-    <h2>관리자·부관리자 로그인</h2>
-    <label class="field" style="margin-top:0">
-      <span class="lab">이름</span>
-      <span class="sel-wrap">
-        <select id="auth-actor" class="control"></select>
-        <svg class="icon sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-      </span>
-    </label>
-    <label class="field">
-      <span class="lab">PIN</span>
-      <input id="auth-pin" class="control" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PIN 4~12자리">
-    </label>
-    <div class="form-btns">
-      <button type="button" class="btn-main" id="auth-login-submit">로그인</button>
-      <button type="button" class="btn-cancel" id="auth-login-cancel">취소</button>
-    </div>
-    <p class="status" id="auth-status" role="status" aria-live="polite"></p>
-    <p class="foot-note">관리자·부관리자로 지정된 조합원만 로그인할 수 있어요. 일반 조합원은 보기 전용으로 모든 기록을 볼 수 있습니다.</p>
-  </div>
-
-  <p class="view-only-note" id="view-only-note">현재 보기 전용 모드예요. 기록 추가·수정은 관리자 또는 부관리자 로그인 후 이용할 수 있어요.</p>
-
-  <details class="card cfg" id="cfg">
-    <summary>
-      <svg class="icon cfg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-      <span>공유 시트 연동 설정</span>
-      <span class="cfg-badge" id="cfg-badge">미설정</span>
-      <svg class="icon cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-    </summary>
-    <div class="cfg-body">
-      <p class="cfg-help">Google Sheets와 연결하면 조합원 모두가 <b>같은 목록</b>을 보고 함께 추가·삭제할 수 있어요. 연결하지 않아도 기록은 이 브라우저에 저장되고, 구글 폼으로 제출됩니다.</p>
-      <label class="field" style="margin-top:12px">
-        <span class="lab">Apps Script 웹 앱 URL</span>
-        <input id="api-input" class="control" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
-      </label>
-      <div class="cfg-actions">
-        <button type="button" class="btn-a" id="cfg-save">저장하고 연결</button>
-        <button type="button" class="btn-b" id="cfg-test">연결 확인</button>
-        <button type="button" class="btn-b" id="cfg-clear">연동 해제</button>
-      </div>
-      <p class="status" id="cfg-status" role="status" aria-live="polite"></p>
-      <details class="cfg-steps">
-        <summary>
-          <span>Google Sheets 연동 준비 방법</span>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
-        <ol>
-          <li>Google 스프레드시트를 새로 만듭니다. 스크립트가 <code>출결 및 시간투자</code> 시트를 자동으로 준비해요.</li>
-          <li>시트 메뉴에서 <b>확장 프로그램 → Apps Script</b>를 열고, 이 저장소의 <a href="https://github.com/DaeyongChoi/irang-coop/blob/main/attendance/apps-script/Code.gs" target="_blank" rel="noopener">attendance/apps-script/Code.gs</a> 내용을 전부 붙여넣고 저장합니다.</li>
-          <li><b>배포 → 새 배포 → 웹 앱</b>을 고르고, 실행 계정은 본인, <b>액세스 권한은 "모든 사용자"</b>로 배포한 뒤 권한을 승인합니다.</li>
-          <li>나온 웹 앱 URL(<code>.../exec</code>)을 복사해 위에 붙여넣고 <b>저장하고 연결</b>을 누릅니다.</li>
-          <li>다른 조합원에게는 같은 URL을 넣어 달라고 하거나, <code>?api=웹앱URL</code>을 붙인 링크를 보내 주세요.</li>
-        </ol>
-      </details>
-    </div>
-  </details>
+  <p class="view-only-note" id="view-only-note">일반 조합원은 보기 전용이에요. 기록 추가·수정은 부관리자, 조합원 추가·권한 관리는 관리자만 할 수 있어요.</p>
 
   <div class="cols">
     <section class="card form" id="form-card" aria-labelledby="form-title">
@@ -631,19 +595,8 @@
 
   <section class="card admin-card" id="admin-card" hidden aria-labelledby="admin-title">
     <h2 id="admin-title">👑 권한 관리</h2>
-    <p class="cfg-help">조합원별 권한을 바꿀 수 있어요. 부관리자는 출결 기록 등록·수정·삭제만 할 수 있고, 조합원 추가·권한 관리·PIN 변경은 관리자만 할 수 있습니다.</p>
+    <p class="cfg-help">조합원별 권한을 바꿀 수 있어요. 부관리자는 출결 기록 등록·수정·삭제만 할 수 있고, 조합원 추가·권한 관리는 관리자만 할 수 있습니다.</p>
     <ul class="admin-list" id="admin-list"></ul>
-
-    <h3 class="admin-sub">관리자 PIN 변경</h3>
-    <div class="admin-pin-row">
-      <input id="new-admin-pin" class="control" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="새 관리자 PIN (4~12자리)" aria-label="새 관리자 PIN">
-      <button type="button" class="btn-a" id="save-admin-pin">저장</button>
-    </div>
-    <h3 class="admin-sub">부관리자 PIN 변경</h3>
-    <div class="admin-pin-row">
-      <input id="new-subadmin-pin" class="control" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="새 부관리자 PIN (4~12자리)" aria-label="새 부관리자 PIN">
-      <button type="button" class="btn-a" id="save-subadmin-pin">저장</button>
-    </div>
     <p class="status" id="admin-status" role="status" aria-live="polite"></p>
   </section>
 
@@ -652,19 +605,15 @@
 </div>
 
 <script src="config.js"></script>
+<script src="config.auth.js"></script>
+<script src="auth-guard.js"></script>
 <script>
 (function(){
   'use strict';
 
   var DEFAULT_MEMBERS = ['최대용','채준배','진선임','권영례','예쑤잉','송현모','조유란','신철'];
   var MEMBERS = DEFAULT_MEMBERS.slice();
-  var LOCAL_MEMBERS_KEY = 'irang_members_v1';
-  var PREFIX = 'irang_entry_v1_';
-  var SEED_FLAG = 'irang_seeded_v2';
-  var SEED_FLAG_V1 = 'irang_seeded_v1';
-  var API_KEY = 'irang_api_url_v1';
   var CACHE_KEY = 'irang_shared_cache_v1';
-  var AUTH_KEY = 'irang_auth_v1';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var ADMIN_NAME = '최대용';
   var ROLE_ADMIN = '관리자';
@@ -693,13 +642,6 @@
     totalMembers: $('total-members'),
     activeMembers: $('active-members'),
     chips: $('chips'),
-    cfg: $('cfg'),
-    cfgBadge: $('cfg-badge'),
-    apiInput: $('api-input'),
-    cfgSave: $('cfg-save'),
-    cfgTest: $('cfg-test'),
-    cfgClear: $('cfg-clear'),
-    cfgStatus: $('cfg-status'),
     form: $('entry-form'),
     formTitle: $('form-title'),
     memberSelect: $('f-name'),
@@ -727,30 +669,26 @@
     csvLink: $('csv-link'),
     authBar: $('auth-bar'),
     roleBadge: $('role-badge'),
-    authLoginBtn: $('auth-login-btn'),
     authLogoutBtn: $('auth-logout-btn'),
-    authPanel: $('auth-panel'),
-    authActor: $('auth-actor'),
-    authPin: $('auth-pin'),
-    authLoginSubmit: $('auth-login-submit'),
-    authLoginCancel: $('auth-login-cancel'),
-    authStatus: $('auth-status'),
     viewOnlyNote: $('view-only-note'),
     formCard: $('form-card'),
     memberAddWrap: $('member-add-wrap'),
     adminCard: $('admin-card'),
     adminList: $('admin-list'),
-    newAdminPin: $('new-admin-pin'),
-    saveAdminPin: $('save-admin-pin'),
-    newSubadminPin: $('new-subadmin-pin'),
-    saveSubadminPin: $('save-subadmin-pin'),
-    adminStatus: $('admin-status')
+    adminStatus: $('admin-status'),
+    gate: $('auth-gate'),
+    gateMsg: $('gate-msg'),
+    gateActions: $('gate-actions'),
+    gateRetryBtn: $('gate-retry-btn'),
+    gateLogoutBtn: $('gate-logout-btn'),
+    appPage: $('app-page')
   };
 
   /* ---------- state ---------- */
 
-  var mode = 'local';        // 'local' | 'shared' (Apps Script 공유 시트)
+  var mode = 'shared';       // 로그인 후 Apps Script 공유 시트만 사용
   var apiUrl = '';
+  var currentUser = null;    // { name, role, provider } — 서버(session)가 확인한 조합원
   var records = [];
   var filterName = '';
   var confirmKey = null;
@@ -771,14 +709,11 @@
   var chipAll = null;
   var chipByMember = new Map();
 
-  // 권한 상태: role '' = 보기 전용, '관리자' | '부관리자' = 편집 가능
+  // 권한 상태: role '' = 확인 전, '관리자' | '부관리자' = 편집 가능, '일반' = 보기 전용
   var ROLES = { '최대용': '관리자' };
-  var auth = null;           // { actor, pin, role }
   var role = '';
-  var authChecked = false;
-  var authBusy = false;
   var roleBusy = false;
-  var pinBusy = false;
+  var booted = false;
 
   var FORM = readFormConfig();
 
@@ -917,91 +852,15 @@
     }, 6000);
   }
 
-  function showCfgStatus(msg, kind){
-    els.cfgStatus.textContent = msg || '';
-    els.cfgStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
-  }
-
   function friendlyError(err){
     var m = (err && err.message) ? String(err.message) : '';
     if (/Failed to fetch|NetworkError|Load failed|연결할 수 없어요|응답 시간|aborted/i.test(m)) {
-      return '공유 시트에 연결하지 못했어요. 인터넷 연결과 Apps Script 배포 설정(액세스 권한: 모든 사용자)을 확인해 주세요.';
+      return '공유 시트에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.';
     }
     return m || '알 수 없는 오류가 발생했어요.';
   }
 
-  /* ---------- local storage data ---------- */
-
-  function localEntries(){
-    var out = [];
-    try {
-      for (var i = 0; i < localStorage.length; i++){
-        var key = localStorage.key(i);
-        if (!key || key.indexOf(PREFIX) !== 0) continue;
-        var raw = localStorage.getItem(key);
-        if (!raw) continue;
-        try {
-          var e = JSON.parse(raw);
-          if (e && typeof e.id === 'string' && typeof e.name === 'string' &&
-              typeof e.content === 'string' && typeof e.start === 'string' && typeof e.end === 'string'){
-            out.push({
-              id: e.id,
-              name: e.name,
-              content: e.content,
-              start: normalizeDT(e.start),
-              end: normalizeDT(e.end),
-              note: typeof e.note === 'string' ? e.note : '',
-              createdAt: e.createdAt || ''
-            });
-          }
-        } catch (err) {}
-      }
-    } catch (err) {}
-    out.sort(compareEntries);
-    return out;
-  }
-
-  function seedIfNeeded(){
-    try {
-      if (localStorage.getItem(SEED_FLAG) === '1') return;
-      var existing = localEntries();
-      if (existing.length === 0){
-        PRESETS.forEach(function(p){
-          var entry = {
-            id: newId(),
-            name: '최대용',
-            content: p.content,
-            start: p.start,
-            end: p.end,
-            note: p.note,
-            createdAt: new Date().toISOString()
-          };
-          localStorage.setItem(PREFIX + entry.id, JSON.stringify(entry));
-        });
-      } else if (localStorage.getItem(SEED_FLAG_V1) === '1'){
-        // v1 시드(7건)를 이미 받은 브라우저에는 빠진 11/10 홍보 부스 기록만 더한다.
-        var booth = PRESETS[2];
-        var hasBooth = existing.some(function(e){
-          return e.content === booth.content && e.start === booth.start;
-        });
-        if (!hasBooth){
-          var added = {
-            id: newId(),
-            name: '최대용',
-            content: booth.content,
-            start: booth.start,
-            end: booth.end,
-            note: booth.note,
-            createdAt: new Date().toISOString()
-          };
-          localStorage.setItem(PREFIX + added.id, JSON.stringify(added));
-        }
-      }
-      localStorage.setItem(SEED_FLAG, '1');
-    } catch (err) {}
-  }
-
-  /* ---------- shared data (Apps Script) ---------- */
+  /* ---------- shared data (Apps Script · 소셜 로그인 토큰) ---------- */
 
   function sharedKey(r){
     return [r.name, r.content, r.start, r.end].join('|');
@@ -1054,85 +913,20 @@
     }
   }
 
-  function fetchWithTimeout(url, options, ms){
-    return new Promise(function(resolve, reject){
-      var done = false;
-      var ctrl = null;
-      var opts = {};
-      Object.keys(options || {}).forEach(function(k){ opts[k] = options[k]; });
-      var timer = setTimeout(function(){
-        if (done) return;
-        done = true;
-        try { if (ctrl) ctrl.abort(); } catch (err) {}
-        reject(new Error('응답 시간이 길어요.'));
-      }, ms || 12000);
-      try {
-        if (typeof AbortController === 'function'){
-          ctrl = new AbortController();
-          opts.signal = ctrl.signal;
-        }
-      } catch (err) {}
-      fetch(url, opts).then(function(res){
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        resolve(res);
-      }).catch(function(err){
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        reject(err);
-      });
-    });
+  /** 앱 공통 API 래퍼 — IRANG_AUTH_GUARD.apiCall 이 토큰 첨부·갱신·재로그인을 맡는다. */
+  function apiCall(action, payload, opts){
+    if (!window.IRANG_AUTH_GUARD || typeof window.IRANG_AUTH_GUARD.apiCall !== 'function'){
+      return Promise.reject(new Error('로그인 모듈(auth-guard.js)을 불러오지 못했어요. 페이지를 새로고침해 주세요.'));
+    }
+    return window.IRANG_AUTH_GUARD.apiCall(action, payload, opts);
   }
 
-  function jsonpGet(base){
-    return new Promise(function(resolve, reject){
-      var cbName = '__irangCb' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-      var script = document.createElement('script');
-      var finished = false;
-      var timer = setTimeout(function(){ finish(new Error('응답 시간이 길어요.')); }, 12000);
-      function finish(err, data){
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-        if (script.parentNode) script.parentNode.removeChild(script);
-        if (err) reject(err); else resolve(data);
-      }
-      window[cbName] = function(data){ finish(null, data); };
-      script.onerror = function(){ finish(new Error('연결할 수 없어요.')); };
-      script.src = base + (base.indexOf('?') === -1 ? '?' : '&') + 'callback=' + cbName + '&t=' + Date.now();
-      document.head.appendChild(script);
-    });
-  }
-
-  function apiGetFrom(base){
-    var url = base + (base.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
-    return fetchWithTimeout(url, { method:'GET', redirect:'follow', cache:'no-store' }, 12000)
-      .then(function(res){
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.text();
-      })
-      .then(function(txt){ return JSON.parse(txt); })
-      .catch(function(){ return jsonpGet(base); });
-  }
-
-  function apiPost(payload){
-    var url = apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
-    return fetchWithTimeout(url, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }, 15000).then(function(res){
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.text();
-    }).then(function(txt){
-      var data;
-      try { data = JSON.parse(txt); } catch (err) { throw new Error('공유 시트 응답을 읽지 못했어요.'); }
-      return data;
-    });
+  /** 서버가 { ok:false, error, code } 로 거절한 경우 → Error 에 code 를 붙인다. */
+  function serverError(res, fallback){
+    var err = new Error((res && res.error) || fallback || '요청을 처리하지 못했어요.');
+    err.code = (res && res.code) || '';
+    err.business = true;
+    return err;
   }
 
   /* ---------- Google Form (중앙 제출) ---------- */
@@ -1233,29 +1027,6 @@
     rebuildChips();
   }
 
-  function readLocalMembers(){
-    try {
-      var raw = localStorage.getItem(LOCAL_MEMBERS_KEY);
-      if (!raw) return [];
-      return normalizeMembers(JSON.parse(raw));
-    } catch (err) { return []; }
-  }
-
-  function saveLocalMembers(){
-    try {
-      var added = MEMBERS.filter(function(m){ return DEFAULT_MEMBERS.indexOf(m) === -1; });
-      localStorage.setItem(LOCAL_MEMBERS_KEY, JSON.stringify(added));
-    } catch (err) {}
-  }
-
-  function mergeLocalMembers(){
-    var list = DEFAULT_MEMBERS.slice();
-    readLocalMembers().forEach(function(m){
-      if (list.indexOf(m) === -1) list.push(m);
-    });
-    return list;
-  }
-
   function showMemberAddStatus(msg, kind){
     els.memberAddStatus.textContent = msg || '';
     els.memberAddStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
@@ -1282,7 +1053,6 @@
     els.memberAddSave.textContent = '추가';
     if (!ok){
       showMemberAddStatus(errMsg || '조합원을 추가하지 못했어요.', 'err');
-      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     if (res && Array.isArray(res.members) && res.members.length){
@@ -1322,31 +1092,17 @@
       return;
     }
 
-    if (mode === 'local'){
-      setMembers(MEMBERS.concat([name]));
-      saveLocalMembers();
-      els.memberSelect.value = name;
-      filterName = '';
-      closeMemberAdd();
-      render();
-      showStatus(name + ' 님을 조합원으로 추가했어요.', 'ok');
-      return;
-    }
-
     addingMember = true;
     els.memberAddSave.disabled = true;
     els.memberAddSave.textContent = '추가 중…';
-    apiPost({ action: 'addMember', name: name, auth: authPayload() }).then(function(res){
-      if (!res || !res.ok){
-        var err = new Error((res && res.error) || '조합원을 추가하지 못했어요.');
-        err.business = true;
-        throw err;
-      }
+    apiCall('addMember', { name: name }).then(function(res){
+      if (!res || !res.ok) throw serverError(res, '조합원을 추가하지 못했어요.');
       if (!Array.isArray(res.members)) throw new Error('공유 시트 응답에 조합원 목록이 없어요.');
       finishAddMember(true, null, name, res);
     }).catch(function(err){
       if (err && err.business){ finishAddMember(false, friendlyError(err), name, null); return; }
-      return apiGetFrom(apiUrl).then(function(res2){
+      // 응답만 못 받았을 수 있어요 → 목록을 다시 읽어 확인합니다.
+      return apiCall('load', {}).then(function(res2){
         if (res2 && res2.ok && Array.isArray(res2.members) && res2.members.indexOf(name) !== -1){
           finishAddMember(true, null, name, res2);
           return;
@@ -1551,13 +1307,7 @@
 
     var msg = document.createElement('span');
     msg.className = 'confirm-msg';
-    if (mode === 'shared'){
-      msg.textContent = '공유 시트에서 이 기록을 삭제할까요?';
-    } else if (FORM.enabled){
-      msg.textContent = '이 브라우저 목록에서 삭제할까요? (구글 폼에 이미 제출된 응답은 그대로 남아요.)';
-    } else {
-      msg.textContent = '이 기록을 삭제할까요?';
-    }
+    msg.textContent = '공유 시트에서 이 기록을 삭제할까요?';
 
     var cancel = document.createElement('button');
     cancel.type = 'button';
@@ -1577,16 +1327,7 @@
     ok.disabled = busy;
     ok.addEventListener('click', function(){
       if (busy || pendingOp) return;
-      if (mode === 'local'){
-        try { localStorage.removeItem(PREFIX + e.id); } catch (err) {}
-        records = localEntries();
-        if (editingEntry && editingEntry.id === e.id) cancelEdit();
-        confirmKey = null;
-        render();
-        showStatus('기록을 삭제했어요.', 'ok');
-      } else {
-        deleteShared(e);
-      }
+      deleteShared(e);
     });
 
     bar.append(msg, cancel, ok);
@@ -1701,11 +1442,7 @@
   }
 
   function pillText(){
-    if (mode === 'shared'){
-      return FORM.enabled ? '공유 시트 연동됨 · 구글 폼 제출' : '공유 시트 연동됨';
-    }
-    if (FORM.enabled) return '구글 폼 연동됨 · 제출 시 중앙 기록';
-    return '이 브라우저 저장 모드 · 공유 시트 연동 가능';
+    return FORM.enabled ? '공유 시트 연동됨 · 구글 폼 제출' : '공유 시트 연동됨';
   }
 
   function renderPill(){
@@ -1717,14 +1454,6 @@
 
   function renderSync(){
     var btn = els.refreshBtn;
-    if (mode !== 'shared'){
-      btn.hidden = true;
-      els.syncLine.className = 'sync-line';
-      els.syncLine.textContent = FORM.enabled
-        ? '기록을 추가하면 이 브라우저 목록에 저장되고 구글 폼으로도 제출돼요. 공유 시트를 연결하면 모든 조합원이 같은 목록을 보고 함께 지울 수 있어요.'
-        : '지금은 이 브라우저에만 저장돼요. 위의 "공유 시트 연동 설정"에서 Google Sheets를 연결하면 조합원 모두가 같은 기록을 보고 함께 고칠 수 있어요.';
-      return;
-    }
     btn.hidden = false;
 
     if (syncState === 'loading'){
@@ -1791,11 +1520,10 @@
     renderAdmin();
   }
 
-  /* ---------- auth / roles ---------- */
+  /* ---------- auth / roles (서버가 확인한 조합원 기준) ---------- */
 
-  function canEdit(){ return role === '관리자' || role === '부관리자'; }
-  function isAdmin(){ return role === '관리자'; }
-  function authPayload(){ return auth ? { actor: auth.actor, pin: auth.pin } : null; }
+  function canEdit(){ return role === ROLE_ADMIN || role === ROLE_SUBADMIN; }
+  function isAdmin(){ return role === ROLE_ADMIN; }
 
   function setRoles(list){
     var next = {};
@@ -1814,45 +1542,23 @@
     return ROLES[name] === ROLE_SUBADMIN ? ROLE_SUBADMIN : ROLE_MEMBER;
   }
 
-  function readStoredAuth(){
-    try {
-      var raw = sessionStorage.getItem(AUTH_KEY);
-      if (!raw) return null;
-      var a = JSON.parse(raw);
-      if (a && a.actor && a.pin && (a.role === ROLE_ADMIN || a.role === ROLE_SUBADMIN)) return { actor: a.actor, pin: a.pin, role: a.role };
-    } catch (err) {}
-    return null;
-  }
-
-  function saveAuth(){
-    try {
-      if (auth) sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-      else sessionStorage.removeItem(AUTH_KEY);
-    } catch (err) {}
-  }
-
-  function showAuthStatus(msg, kind){
-    els.authStatus.textContent = msg || '';
-    els.authStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
-  }
-
   function showAdminStatus(msg, kind){
     els.adminStatus.textContent = msg || '';
     els.adminStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
   }
 
   function roleBadgeText(){
-    if (role === ROLE_ADMIN) return '👑 ' + ((auth && auth.actor) || ADMIN_NAME) + ' (관리자)';
-    if (role === ROLE_SUBADMIN) return '🛡️ ' + ((auth && auth.actor) || '') + ' (부관리자)';
-    return '👁️ 보기 전용';
+    var userName = (currentUser && currentUser.name) || '';
+    if (role === ROLE_ADMIN) return '👑 ' + (userName || ADMIN_NAME) + ' (관리자)';
+    if (role === ROLE_SUBADMIN) return '🛡️ ' + userName + ' (부관리자)';
+    return '👁️ 보기 전용 · ' + userName;
   }
 
   function renderAuthUI(){
     els.roleBadge.textContent = roleBadgeText();
     els.roleBadge.className = 'role-badge' + (role === ROLE_ADMIN ? ' role-admin' : role === ROLE_SUBADMIN ? ' role-subadmin' : '');
-    els.authLoginBtn.hidden = role !== '';
-    els.authLogoutBtn.hidden = role === '';
-    els.viewOnlyNote.hidden = role !== '';
+    els.authLogoutBtn.hidden = false;
+    els.viewOnlyNote.hidden = canEdit();
     els.formCard.hidden = !canEdit();
     els.memberAddWrap.hidden = !isAdmin();
     els.adminCard.hidden = !isAdmin();
@@ -1860,124 +1566,10 @@
     if (!canEdit() && editingEntry) cancelEdit();
   }
 
-  function renderAuthActors(){
-    var current = els.authActor.value;
-    els.authActor.replaceChildren();
-    var privileged = [];
-    if (roleOf(ADMIN_NAME) === ROLE_ADMIN) privileged.push(ADMIN_NAME);
-    MEMBERS.forEach(function(m){
-      if (m === ADMIN_NAME) return;
-      if (roleOf(m) === ROLE_SUBADMIN) privileged.push(m);
-    });
-    privileged.forEach(function(m){
-      var o = document.createElement('option');
-      o.value = m;
-      o.textContent = m + ' (' + roleOf(m) + ')';
-      els.authActor.appendChild(o);
-    });
-    if (current && privileged.indexOf(current) !== -1) els.authActor.value = current;
-  }
-
-  function openAuthPanel(){
-    if (mode !== 'shared'){
-      showCfgStatus('공유 시트(Apps Script)와 연결된 뒤에 관리자·부관리자 로그인을 쓸 수 있어요.', 'err');
-      els.cfg.open = true;
-      return;
-    }
-    renderAuthActors();
-    els.authPin.value = '';
-    showAuthStatus('', 'ok');
-    els.authPanel.hidden = false;
-    els.authLoginBtn.hidden = true;
-    els.authPin.focus();
-  }
-
-  function closeAuthPanel(){
-    els.authPanel.hidden = true;
-    els.authPin.value = '';
-    showAuthStatus('', 'ok');
-    els.authLoginBtn.hidden = role !== '';
-  }
-
-  function submitAuthLogin(){
-    if (authBusy) return;
-    var actor = els.authActor.value;
-    var pin = els.authPin.value.trim();
-    if (!actor){
-      showAuthStatus('로그인할 조합원을 선택해 주세요.', 'err');
-      return;
-    }
-    if (!pin){
-      showAuthStatus('PIN을 입력해 주세요.', 'err');
-      els.authPin.focus();
-      return;
-    }
-    if (mode !== 'shared'){
-      showAuthStatus('공유 시트(Apps Script)와 연결된 뒤에 로그인할 수 있어요.', 'err');
-      return;
-    }
-
-    authBusy = true;
-    els.authLoginSubmit.disabled = true;
-    els.authLoginSubmit.textContent = '확인 중…';
-    showAuthStatus('', 'ok');
-
-    apiPost({ action: 'verifyAuth', auth: { actor: actor, pin: pin } }).then(function(res){
-      if (!res || !res.ok){
-        var err = new Error((res && res.error) || '관리자 또는 부관리자 PIN을 확인해 주세요.');
-        err.business = true;
-        throw err;
-      }
-      if (res.role !== ROLE_ADMIN && res.role !== ROLE_SUBADMIN) throw new Error('로그인 권한을 확인하지 못했어요.');
-      auth = { actor: res.actor || actor, pin: pin, role: res.role };
-      role = res.role;
-      saveAuth();
-      closeAuthPanel();
-      showAdminStatus('', 'ok');
-      render();
-    }).catch(function(err){
-      showAuthStatus(friendlyError(err), 'err');
-    }).then(function(){
-      authBusy = false;
-      els.authLoginSubmit.disabled = false;
-      els.authLoginSubmit.textContent = '로그인';
-    });
-  }
-
   function logoutAuth(){
-    auth = null;
-    role = '';
-    authChecked = true;
-    saveAuth();
-    confirmKey = null;
-    editingEntry = null;
-    els.formTitle.textContent = '출결 기록 추가';
-    els.submitLabel.textContent = '기록 추가';
-    els.cancelEditBtn.hidden = true;
-    clearForm();
-    closeAuthPanel();
-    showAdminStatus('', 'ok');
-    render();
-  }
-
-  // 저장된 로그인(새로고침 유지)이 아직 유효한지 서버에 한 번 확인한다.
-  function resyncAuth(){
-    if (!auth || mode !== 'shared' || !apiUrl) return Promise.resolve();
-    var probe = { actor: auth.actor, pin: auth.pin };
-    return apiPost({ action: 'verifyAuth', auth: probe }).then(function(res){
-      if (res && res.ok && (res.role === ROLE_ADMIN || res.role === ROLE_SUBADMIN)){
-        role = res.role;
-        if (auth){ auth.role = res.role; saveAuth(); }
-      } else if (res && !res.ok){
-        // 권한이 해제됐거나 PIN이 바뀐 경우 → 보기 전용으로 돌린다.
-        auth = null;
-        role = '';
-        saveAuth();
-        editingEntry = null;
-        confirmKey = null;
-      }
-      render();
-    }).catch(function(){});
+    if (window.IRANG_AUTH_GUARD && typeof window.IRANG_AUTH_GUARD.signOut === 'function'){
+      window.IRANG_AUTH_GUARD.signOut();
+    }
   }
 
   function renderAdmin(){
@@ -2013,19 +1605,11 @@
 
   function changeRole(targetName, newRole){
     if (roleBusy || !isAdmin()) return;
-    if (mode !== 'shared'){
-      showAdminStatus('공유 시트(Apps Script)와 연결된 뒤에 권한을 바꿀 수 있어요.', 'err');
-      return;
-    }
     roleBusy = true;
     showAdminStatus('', 'ok');
     renderAdmin();
-    apiPost({ action: 'setRole', auth: authPayload(), targetName: targetName, role: newRole }).then(function(res){
-      if (!res || !res.ok){
-        var err = new Error((res && res.error) || '권한을 변경하지 못했어요.');
-        err.business = true;
-        throw err;
-      }
+    apiCall('setRole', { targetName: targetName, role: newRole }).then(function(res){
+      if (!res || !res.ok) throw serverError(res, '권한을 변경하지 못했어요.');
       if (res.members && res.members.length) setMembers(res.members);
       if (res.roles) setRoles(res.roles);
       showAdminStatus(targetName + ' 님을 ' + newRole + (newRole === ROLE_SUBADMIN ? '로 지정했어요.' : '으로 변경했어요.'), 'ok');
@@ -2037,129 +1621,53 @@
     });
   }
 
-  function changePin(kind){
-    if (pinBusy || !isAdmin()) return;
-    var isAdminPin = kind === 'admin';
-    var input = isAdminPin ? els.newAdminPin : els.newSubadminPin;
-    var btn = isAdminPin ? els.saveAdminPin : els.saveSubadminPin;
-    var label = isAdminPin ? '관리자' : '부관리자';
-    var v = input.value.trim();
-    if (!v){
-      showAdminStatus('변경할 ' + label + ' PIN을 입력해 주세요.', 'err');
-      input.focus();
-      return;
-    }
-    if (!/^[0-9A-Za-z]{4,12}$/.test(v)){
-      showAdminStatus(label + ' PIN은 4~12자리 숫자 또는 영문이어야 해요.', 'err');
-      input.focus();
-      return;
-    }
-    if (mode !== 'shared'){
-      showAdminStatus('공유 시트(Apps Script)와 연결된 뒤에 PIN을 바꿀 수 있어요.', 'err');
-      return;
-    }
-    pinBusy = true;
-    btn.disabled = true;
-    btn.textContent = '저장 중…';
-    showAdminStatus('', 'ok');
-    var payload = { action: 'changePins', auth: authPayload() };
-    if (isAdminPin) payload.newAdminPin = v; else payload.newSubadminPin = v;
-    apiPost(payload).then(function(res){
-      if (!res || !res.ok){
-        var err = new Error((res && res.error) || (label + ' PIN을 변경하지 못했어요.'));
-        err.business = true;
-        throw err;
-      }
-      input.value = '';
-      if (isAdminPin && auth){ auth.pin = v; saveAuth(); }
-      showAdminStatus(label + ' PIN을 변경했어요.', 'ok');
-    }).catch(function(err){
-      showAdminStatus(friendlyError(err), 'err');
-    }).then(function(){
-      pinBusy = false;
-      btn.disabled = false;
-      btn.textContent = '저장';
-    });
-  }
+  /* ---------- config · login gate ---------- */
 
-  function isAuthError(msg){
-    return /PIN|관리자만|권한/.test(String(msg || ''));
-  }
-
-  /* ---------- mode / config ---------- */
-
-  function resolveConfig(){
-    var badQuery = false;
-    var q = '';
-    try { q = new URLSearchParams(window.location.search).get('api') || ''; } catch (err) { q = ''; }
-    if (q){
-      var nq = normalizeUrl(q);
-      if (nq){
-        try { localStorage.setItem(API_KEY, nq); } catch (err) {}
-        return { url: nq, source: 'query', badQuery: false };
-      }
-      badQuery = true;
-    }
-    var saved = '';
-    try { saved = localStorage.getItem(API_KEY) || ''; } catch (err) { saved = ''; }
-    if (saved){
-      var ns = normalizeUrl(saved);
-      if (ns) return { url: ns, source: 'saved', badQuery: badQuery };
-    }
-    var cfgUrl = '';
+  function removeLegacyStorage(){
     try {
-      cfgUrl = (window.IRANG_CONFIG && typeof window.IRANG_CONFIG.apiUrl === 'string') ? window.IRANG_CONFIG.apiUrl : '';
-    } catch (err) { cfgUrl = ''; }
-    var nc = normalizeUrl(cfgUrl);
-    if (nc) return { url: nc, source: 'config', badQuery: badQuery };
-    return { url: '', source: 'none', badQuery: badQuery };
-  }
-
-  function removeQueryApi(){
-    try {
-      var u = new URL(window.location.href);
-      if (!u.searchParams.has('api')) return;
-      u.searchParams.delete('api');
-      window.history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+      localStorage.removeItem('irang_api_url_v1');
+      localStorage.removeItem('irang_auth_v1');
+      sessionStorage.removeItem('irang_auth_v1');
     } catch (err) {}
   }
 
-  function updateCfgBadge(){
-    els.cfgBadge.textContent = mode === 'shared' ? '연동 중' : '미설정';
-    els.cfgBadge.classList.toggle('live', mode === 'shared');
+  function showGate(msg, kind, showRetry){
+    els.gate.hidden = false;
+    els.appPage.hidden = true;
+    els.gateMsg.textContent = msg || '';
+    els.gateMsg.className = 'gate-msg' + (kind === 'err' ? ' err' : '');
+    els.gateActions.hidden = !showRetry;
+    els.gateRetryBtn.hidden = !showRetry;
   }
 
-  function applyMode(url, opts){
-    loadSeq++;
-    apiUrl = url || '';
-    mode = apiUrl ? 'shared' : 'local';
-    authChecked = false;
-    updateCfgBadge();
+  function openApp(){
+    els.gate.hidden = true;
+    els.appPage.hidden = false;
+  }
+
+  function onAuthStateChange(info){
+    if (!info) return;
+    if (info.state === 'pending'){
+      showGate((info.detail || '관리자 승인을 기다리고 있어요.') + ' 승인되면 "다시 확인"을 눌러 주세요.', '', true);
+    } else if (info.state === 'error'){
+      showGate(info.detail || '로그인을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.', 'err', true);
+    } else if (info.state === 'signed_out'){
+      showGate('로그인 화면으로 이동합니다…', '', false);
+    }
+  }
+
+  function startApp(member){
+    currentUser = { name: member.name, role: member.role, provider: member.provider || '' };
+    role = member.role || ROLE_MEMBER;
+    booted = true;
     records = [];
+    filterName = '';
     confirmKey = null;
     editingEntry = null;
-    els.formTitle.textContent = '출결 기록 추가';
-    els.submitLabel.textContent = '기록 추가';
-    els.cancelEditBtn.hidden = true;
-    fromCache = false;
-    deletingKey = null;
-    pendingOp = false;
-    syncState = 'idle';
-    syncMessage = '';
-    lastSyncAt = null;
-    syncing = false;
-    if (mode === 'shared'){
-      setMembers(DEFAULT_MEMBERS.slice());
-      records = loadCache();
-      render();
-      loadShared(opts);
-    } else {
-      seedIfNeeded();
-      setMembers(mergeLocalMembers());
-      records = localEntries();
-      render();
-      if (opts && opts.onDone) opts.onDone(false);
-    }
+    setMembers(DEFAULT_MEMBERS.slice());
+    openApp();
+    render();
+    loadShared();
   }
 
   /* ---------- shared load / write ---------- */
@@ -2173,7 +1681,6 @@
     if (opts.silent && syncing) return;
 
     var seq = ++loadSeq;
-    var base = apiUrl;
     var requestTime = new Date();
     syncing = true;
     if (!opts.silent){
@@ -2183,7 +1690,7 @@
     }
     els.refreshBtn.disabled = true;
 
-    apiGetFrom(base).then(function(res){
+    apiCall('load', {}).then(function(res){
       if (seq !== loadSeq) return;
       if (lastSyncAt && lastSyncAt.getTime() > requestTime.getTime()) return; // 저장 응답이 더 최신
       if (!res || !res.ok) throw new Error((res && res.error) || '공유 시트가 알 수 없는 응답을 보냈어요.');
@@ -2207,10 +1714,6 @@
       syncing = false;
       els.refreshBtn.disabled = false;
       render();
-      if (auth && mode === 'shared' && !authChecked){
-        authChecked = true;
-        resyncAuth();
-      }
       if (opts.onDone) opts.onDone(syncState === 'ok');
     });
   }
@@ -2230,19 +1733,15 @@
     pendingOp = true;
     deletingKey = e.id;
     render();
-    apiPost({ action:'delete', name:e.name, content:e.content, start:e.start, end:e.end, note:e.note, auth: authPayload() })
+    apiCall('delete', { name:e.name, content:e.content, start:e.start, end:e.end, note:e.note })
       .then(function(res){
-        if (!res || !res.ok){
-          var err = new Error((res && res.error) || '기록을 삭제하지 못했어요.');
-          err.business = true;
-          throw err;
-        }
+        if (!res || !res.ok) throw serverError(res, '기록을 삭제하지 못했어요.');
         if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
         finishDelete(true, null, res.records);
       })
       .catch(function(err){
         if (err && err.business){ finishDelete(false, friendlyError(err), null); return; }
-        return apiGetFrom(apiUrl).then(function(res2){
+        return apiCall('load', {}).then(function(res2){
           if (res2 && res2.ok && Array.isArray(res2.records)){
             var still = normalizeShared(res2.records).some(function(r){ return r.id === e.id; });
             if (!still){ finishDelete(true, null, res2.records); return; }
@@ -2260,7 +1759,6 @@
     if (!ok){
       render();
       showStatus(errMsg || '기록을 삭제하지 못했어요.', 'err');
-      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     try { applyServerRecords(serverRecords); } catch (err) {}
@@ -2275,7 +1773,6 @@
     if (!ok){
       els.submitLabel.textContent = editingEntry ? '수정 저장' : '기록 추가';
       showStatus(errMsg || '기록을 수정하지 못했어요.', 'err');
-      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     try { applyServerRecords(serverRecords); } catch (err) {}
@@ -2291,7 +1788,6 @@
     els.submitLabel.textContent = '기록 추가';
     if (!ok){
       showStatus(errMsg || '기록을 저장하지 못했어요.', 'err');
-      if (isAuthError(errMsg)) resyncAuth();
       return;
     }
     try { applyServerRecords(serverRecords); } catch (err) {}
@@ -2363,45 +1859,15 @@
         createdAt: oldRec.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
-      if (mode === 'local'){
-        try {
-          localStorage.setItem(PREFIX + updated.id, JSON.stringify(updated));
-        } catch (err) {
-          showStatus('브라우저 저장 공간에 저장하지 못했어요.', 'err');
-          return;
-        }
-        records = localEntries();
-        confirmKey = null;
-        cancelEdit();
-        render();
-        showStatus(name + ' 님의 기록을 수정했어요.', 'ok');
-        return;
-      }
-
-      // shared (Apps Script 공유 시트)
+      // shared (Apps Script 공유 시트 · 소셜 로그인 토큰)
       pendingOp = true;
       els.submitBtn.disabled = true;
       els.submitLabel.textContent = '수정 중…';
-      apiPost({
-        action: 'update',
-        auth: authPayload(),
+      apiCall('update', {
         old: { name: oldRec.name, content: oldRec.content, start: oldRec.start, end: oldRec.end },
         'new': { name: updated.name, content: updated.content, start: updated.start, end: updated.end, note: updated.note }
       }).then(function(res){
-        if (res && !res.ok && String(res.error || '').indexOf('알 수 없는 요청') !== -1){
-          // 구버전 Apps Script 호환: delete 후 add 순차 실행
-          return apiPost({ action:'delete', name:oldRec.name, content:oldRec.content, start:oldRec.start, end:oldRec.end, note:oldRec.note, auth: authPayload() })
-            .then(function(){
-              return apiPost({ action:'add', name:updated.name, content:updated.content, start:updated.start, end:updated.end, note:updated.note, auth: authPayload() });
-            });
-        }
-        return res;
-      }).then(function(res){
-        if (!res || !res.ok){
-          var err = new Error((res && res.error) || '기록을 수정하지 못했어요.');
-          err.business = true;
-          throw err;
-        }
+        if (!res || !res.ok) throw serverError(res, '기록을 수정하지 못했어요.');
         if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
         finishUpdate(true, null, res.records, updated);
       }).catch(function(err){
@@ -2420,48 +1886,20 @@
       createdAt: new Date().toISOString()
     };
 
-    if (mode === 'local'){
-      try {
-        localStorage.setItem(PREFIX + entry.id, JSON.stringify(entry));
-      } catch (err) {
-        showStatus('브라우저 저장 공간에 저장하지 못했어요.', 'err');
-        return;
-      }
-      records = localEntries();
-      confirmKey = null;
-      clearForm();
-      render();
-
-      if (FORM.enabled){
-        showStatus(name + ' 님의 기록을 추가했어요. 구글 폼으로 제출하는 중…', 'ok');
-        submitToForm(entry).then(function(sent){
-          if (sent) showStatus(name + ' 님의 기록을 추가했어요. 구글 폼으로도 제출했어요.', 'ok');
-          else showStatus('브라우저에는 저장했어요. 다만 구글 폼 제출은 실패했어요. 인터넷 연결을 확인해 주세요.', 'err');
-        });
-      } else {
-        showStatus(name + ' 님의 기록을 추가했어요.', 'ok');
-      }
-      return;
-    }
-
-    // shared (Apps Script 공유 시트)
+    // shared (Apps Script 공유 시트 · 소셜 로그인 토큰)
     pendingOp = true;
     els.submitBtn.disabled = true;
     els.submitLabel.textContent = '저장 중…';
-    apiPost({ action:'add', name: entry.name, content: entry.content, start: entry.start, end: entry.end, note: entry.note, auth: authPayload() })
+    apiCall('add', { name: entry.name, content: entry.content, start: entry.start, end: entry.end, note: entry.note })
       .then(function(res){
-        if (!res || !res.ok){
-          var err = new Error((res && res.error) || '기록을 저장하지 못했어요.');
-          err.business = true;
-          throw err;
-        }
+        if (!res || !res.ok) throw serverError(res, '기록을 저장하지 못했어요.');
         if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
         finishAdd(true, null, res.records, entry);
       })
       .catch(function(err){
         if (err && err.business){ finishAdd(false, friendlyError(err), null, entry); return; }
         // 저장은 됐는데 응답만 못 받았을 수 있어요 → 목록을 다시 읽어 확인합니다.
-        return apiGetFrom(apiUrl).then(function(res2){
+        return apiCall('load', {}).then(function(res2){
           if (res2 && res2.ok && Array.isArray(res2.records)){
             var found = normalizeShared(res2.records).some(function(r){ return sameRecord(r, entry); });
             if (found){ finishAdd(true, null, res2.records, entry); return; }
@@ -2519,86 +1957,24 @@
     }
   });
 
-  /* ---------- auth panel events ---------- */
+  /* ---------- auth · gate events ---------- */
 
-  els.authLoginBtn.addEventListener('click', openAuthPanel);
   els.authLogoutBtn.addEventListener('click', logoutAuth);
-  els.authLoginCancel.addEventListener('click', closeAuthPanel);
-  els.authLoginSubmit.addEventListener('click', submitAuthLogin);
-  els.authPin.addEventListener('keydown', function(ev){
-    if (ev.key === 'Enter'){
-      ev.preventDefault();
-      submitAuthLogin();
+
+  els.gateRetryBtn.addEventListener('click', function(){
+    if (window.IRANG_AUTH_GUARD && typeof window.IRANG_AUTH_GUARD.recheck === 'function'){
+      els.gateRetryBtn.disabled = true;
+      window.IRANG_AUTH_GUARD.recheck().then(function(){ els.gateRetryBtn.disabled = false; });
     }
   });
-  els.authPin.addEventListener('input', function(){
-    if (els.authStatus.textContent) showAuthStatus('', 'ok');
-  });
-  els.saveAdminPin.addEventListener('click', function(){ changePin('admin'); });
-  els.saveSubadminPin.addEventListener('click', function(){ changePin('subadmin'); });
-  [els.newAdminPin, els.newSubadminPin].forEach(function(el){
-    el.addEventListener('keydown', function(ev){
-      if (ev.key === 'Enter'){
-        ev.preventDefault();
-        changePin(el === els.newAdminPin ? 'admin' : 'subadmin');
-      }
-    });
-  });
 
-  /* ---------- config panel events ---------- */
-
-  els.cfgSave.addEventListener('click', function(){
-    var u = normalizeUrl(els.apiInput.value);
-    if (!u){
-      showCfgStatus('https://script.google.com/macros/s/.../exec 형식의 웹 앱 URL을 붙여넣어 주세요.', 'err');
-      els.apiInput.focus();
-      return;
-    }
-    try { localStorage.setItem(API_KEY, u); } catch (err) {}
-    removeQueryApi();
-    els.apiInput.value = u;
-    updateCfgBadge();
-    showCfgStatus('저장했어요. 공유 시트에 연결하는 중…', 'ok');
-    applyMode(u, { onDone: function(ok){
-      if (ok) showCfgStatus('연결됐어요. 공유 시트에서 ' + records.length + '건을 불러왔어요.', 'ok');
-      else showCfgStatus('연결하지 못했어요: ' + (syncMessage || '응답이 없어요.'), 'err');
-    }});
-  });
-
-  els.cfgTest.addEventListener('click', function(){
-    var u = normalizeUrl(els.apiInput.value);
-    if (!u){
-      showCfgStatus('https://script.google.com/macros/s/.../exec 형식의 웹 앱 URL을 붙여넣어 주세요.', 'err');
-      els.apiInput.focus();
-      return;
-    }
-    els.cfgTest.disabled = true;
-    showCfgStatus('연결을 확인하는 중…', 'ok');
-    apiGetFrom(u).then(function(res){
-      if (!res || !res.ok) throw new Error((res && res.error) || '응답 형식이 올바르지 않아요.');
-      var n = Array.isArray(res.records) ? res.records.length : 0;
-      showCfgStatus('연결 성공! 공유 시트에 ' + n + '건의 기록이 있어요. "저장하고 연결"을 누르면 이 브라우저에서 사용해요.', 'ok');
-    }).catch(function(err){
-      showCfgStatus('연결하지 못했어요: ' + friendlyError(err), 'err');
-    }).then(function(){
-      els.cfgTest.disabled = false;
-    });
-  });
-
-  els.cfgClear.addEventListener('click', function(){
-    try { localStorage.removeItem(API_KEY); } catch (err) {}
-    removeQueryApi();
-    els.apiInput.value = '';
-    var cfg = resolveConfig();
-    els.apiInput.value = cfg.url || '';
-    updateCfgBadge();
-    applyMode(cfg.url);
-    if (cfg.url){
-      showCfgStatus('이 브라우저의 설정을 지웠어요. config.js의 기본 주소로 다시 연결했습니다.', 'ok');
-    } else {
-      showCfgStatus('연동을 해제했어요. 이제 이 브라우저에만 저장돼요.', 'ok');
+  els.gateLogoutBtn.addEventListener('click', function(){
+    if (window.IRANG_AUTH_GUARD && typeof window.IRANG_AUTH_GUARD.signOut === 'function'){
+      window.IRANG_AUTH_GUARD.signOut();
     }
   });
+
+  /* ---------- Google Form link ---------- */
 
   els.formLink.addEventListener('click', function(){
     if (!FORM.viewUrl) return;
@@ -2620,40 +1996,38 @@
 
   /* ---------- global events ---------- */
 
-  window.addEventListener('storage', function(ev){
-    if (mode !== 'local') return;
-    if (!ev.key || ev.key.indexOf(PREFIX) === 0){
-      records = localEntries();
-      render();
-    }
-  });
-
   document.addEventListener('visibilitychange', function(){
-    if (document.hidden) return;
-    if (mode === 'shared') loadShared({ silent: true });
-    else { records = localEntries(); render(); }
+    if (document.hidden || !booted) return;
+    loadShared({ silent: true });
   });
 
   setInterval(function(){
-    if (document.hidden) return;
-    if (mode === 'shared' && !syncing && !pendingOp) loadShared({ silent: true });
+    if (document.hidden || !booted) return;
+    if (!syncing && !pendingOp) loadShared({ silent: true });
   }, 60000);
 
   /* ---------- boot ---------- */
 
-  auth = readStoredAuth();
-  role = auth ? auth.role : '';
+  function boot(){
+    if (FORM.viewUrl) els.formLink.href = FORM.viewUrl;
 
-  if (FORM.viewUrl) els.formLink.href = FORM.viewUrl;
+    removeLegacyStorage();
 
-  var initial = resolveConfig();
-  els.apiInput.value = initial.url || '';
-  updateCfgBadge();
-  if (initial.badQuery){
-    els.cfg.open = true;
-    showCfgStatus('주소의 api 값이 올바른 웹 앱 URL이 아니라서 무시했어요.', 'err');
+    var authCfg = window.IRANG_AUTH_CONFIG || {};
+    apiUrl = normalizeUrl(authCfg.apiUrl) || '';
+    if (!window.IRANG_AUTH_GUARD || !apiUrl){
+      showGate('로그인 설정을 불러오지 못했어요. 페이지를 새로고침해 주세요.', 'err', false);
+      return;
+    }
+
+    showGate('로그인을 확인하는 중…', '', false);
+    window.IRANG_AUTH_GUARD.init({
+      onStateChange: onAuthStateChange,
+      onReady: startApp
+    });
   }
-  applyMode(initial.url);
+
+  boot();
 })();
 </script>
 </body>
