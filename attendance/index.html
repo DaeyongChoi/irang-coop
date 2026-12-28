@@ -2054,7 +2054,6 @@
     openApp();
     render();
     loadShared();
-    if (isAdmin()) loadAccounts();
   }
 
   /* ---------- shared load / write ---------- */
@@ -2101,7 +2100,7 @@
       syncing = false;
       els.refreshBtn.disabled = false;
       render();
-      if (isAdmin() && !accountsLoaded && !accountsBusy) loadAccounts();
+      if (isAdmin() && !accountsBusy) loadAccounts();
       if (opts.onDone) opts.onDone(syncState === 'ok');
     });
   }
