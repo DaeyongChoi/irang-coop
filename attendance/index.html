@@ -432,6 +432,42 @@
   }
   .admin-toggle:active{ transform:scale(.97); }
   .admin-toggle:disabled{ opacity:.55; cursor:default; }
+  .admin-sub{ margin:20px 0 4px; font-size:14.5px; font-weight:800; letter-spacing:-.01em; }
+  .admin-sub.first{ margin-top:14px; }
+  .admin-count{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:22px; height:22px; padding:0 7px; margin-left:4px; border-radius:999px;
+    background:var(--fill); color:var(--quiet); font-size:12px; font-weight:700; vertical-align:middle;
+  }
+  .admin-note{ margin:4px 0 0; font-size:12.5px; line-height:1.55; color:var(--quiet); }
+  .admin-role-select{
+    margin-left:auto;
+    min-height:40px; padding:0 12px; border:none; border-radius:10px;
+    background:var(--fill); color:var(--text);
+    font:inherit; font-size:13px; font-weight:700;
+  }
+  .admin-role-select:disabled{ opacity:.55; }
+  .admin-fixed{ margin-left:auto; font-size:12px; font-weight:600; color:var(--faint); }
+  .acct-item{ border-top:1px solid var(--line); padding:10px 0; display:grid; gap:8px; }
+  .acct-item:first-child{ border-top:none; }
+  .acct-head{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .acct-badge{
+    display:inline-flex; align-items:center; min-height:24px; padding:0 9px; border-radius:999px;
+    background:var(--fill); color:var(--quiet); font-size:11.5px; font-weight:700;
+  }
+  .acct-badge.on{ background:var(--key); color:var(--on-key); }
+  .acct-badge.off{ color:var(--red); }
+  .acct-meta{ font-size:12px; color:var(--quiet); line-height:1.45; overflow-wrap:anywhere; }
+  .acct-actions{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .acct-actions .control{ flex:1 1 104px; width:auto; min-height:40px; padding:0 10px; font-size:13px; font-weight:600; }
+  .acct-actions .admin-toggle{ margin-left:0; min-height:40px; }
+  .acct-empty{ margin:6px 0 0; font-size:13px; color:var(--quiet); }
+  .account-add{ display:grid; gap:8px; margin-top:10px; }
+  .acct-field{ display:block; }
+  .acct-field .lab{ margin-bottom:4px; font-size:12.5px; }
+  .acct-field .control{ min-height:44px; font-size:14px; }
+  .account-add-btns{ display:flex; gap:8px; }
+  .account-add-btns .btn-a{ width:100%; }
 
   /* ---- wide ---- */
   @media (min-width: 780px){
@@ -595,9 +631,57 @@
 
   <section class="card admin-card" id="admin-card" hidden aria-labelledby="admin-title">
     <h2 id="admin-title">👑 권한 관리</h2>
-    <p class="cfg-help">조합원별 권한을 바꿀 수 있어요. 부관리자는 출결 기록 등록·수정·삭제만 할 수 있고, 조합원 추가·권한 관리는 관리자만 할 수 있습니다.</p>
+    <p class="cfg-help">관리자는 조합원 추가·권한 관리·계정 승인까지 모두 할 수 있고, 부관리자는 출결 기록 등록·수정·삭제만, 일반은 보기 전용이에요. 최고관리자(최대용)는 항상 관리자로 고정돼 있어요.</p>
+
+    <h3 class="admin-sub first" id="admin-roles-title">조합원 권한</h3>
     <ul class="admin-list" id="admin-list"></ul>
     <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+
+    <h3 class="admin-sub" id="admin-pending-title">승인 대기 <span class="admin-count" id="pending-count">0</span></h3>
+    <p class="admin-note">허용계정에 아직 없는 분이 구글·카카오로 로그인하면 여기에 나타나요. 조합원 이름과 권한을 고른 뒤 <b>승인</b>을 누르면 바로 로그인할 수 있어요.</p>
+    <ul class="admin-list" id="pending-list"></ul>
+    <p class="status" id="pending-status" role="status" aria-live="polite"></p>
+
+    <h3 class="admin-sub" id="admin-add-title">계정 직접 등록</h3>
+    <p class="admin-note">조합원 이름·로그인 방법·권한을 고르고 계정 정보를 넣으면 허용계정과 권한이 한 번에 등록돼요. 구글은 이메일만으로 첫 로그인 때 자동 연결되고, 카카오는 카카오로 먼저 로그인해 위 <b>승인 대기</b>에 나타난 뒤 승인하는 것이 가장 간단해요.</p>
+    <form class="account-add" id="account-add-form" novalidate autocomplete="off">
+      <label class="acct-field">
+        <span class="lab">조합원 이름</span>
+        <select id="acct-name" class="control"></select>
+      </label>
+      <label class="acct-field">
+        <span class="lab">로그인 방법</span>
+        <select id="acct-provider" class="control">
+          <option value="google">구글 (Google)</option>
+          <option value="kakao">카카오 (Kakao)</option>
+        </select>
+      </label>
+      <label class="acct-field" id="acct-email-field">
+        <span class="lab">구글 이메일</span>
+        <input id="acct-email" class="control" type="email" inputmode="email" placeholder="예: name@gmail.com" maxlength="120" autocomplete="off">
+      </label>
+      <label class="acct-field" id="acct-id-field" hidden>
+        <span class="lab">카카오 사용자 ID (숫자)</span>
+        <input id="acct-id" class="control" type="text" inputmode="numeric" placeholder="예: 1234567890" maxlength="64" autocomplete="off">
+      </label>
+      <label class="acct-field">
+        <span class="lab">권한</span>
+        <select id="acct-role" class="control">
+          <option value="일반">일반 (보기 전용)</option>
+          <option value="부관리자">부관리자 (기록 편집)</option>
+          <option value="관리자">관리자 (권한·계정 관리)</option>
+        </select>
+      </label>
+      <div class="account-add-btns">
+        <button type="submit" class="btn-a" id="acct-add-btn">계정 등록</button>
+      </div>
+      <p class="status" id="acct-add-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <h3 class="admin-sub" id="admin-accounts-title">소셜 로그인 허용계정 <span class="admin-count" id="accounts-count">0</span></h3>
+    <p class="admin-note">여기에 있는 계정만 출결관리 페이지에 들어올 수 있어요. <b>중지</b>하면 로그인이 막히지만 출결 기록은 지워지지 않고, 언제든 <b>다시 사용</b>으로 되돌릴 수 있어요.</p>
+    <ul class="admin-list" id="account-list"></ul>
+    <p class="status" id="account-status" role="status" aria-live="polite"></p>
   </section>
 
   <p class="page-foot">이랑협동조합 조합원 활동 기록 · 문의는 조합 총무에게</p>
@@ -676,6 +760,22 @@
     adminCard: $('admin-card'),
     adminList: $('admin-list'),
     adminStatus: $('admin-status'),
+    pendingList: $('pending-list'),
+    pendingCount: $('pending-count'),
+    pendingStatus: $('pending-status'),
+    accountList: $('account-list'),
+    accountsCount: $('accounts-count'),
+    accountStatus: $('account-status'),
+    accountAddForm: $('account-add-form'),
+    acctName: $('acct-name'),
+    acctProvider: $('acct-provider'),
+    acctEmailField: $('acct-email-field'),
+    acctEmail: $('acct-email'),
+    acctIdField: $('acct-id-field'),
+    acctId: $('acct-id'),
+    acctRole: $('acct-role'),
+    acctAddBtn: $('acct-add-btn'),
+    acctAddStatus: $('acct-add-status'),
     gate: $('auth-gate'),
     gateMsg: $('gate-msg'),
     gateActions: $('gate-actions'),
@@ -713,6 +813,11 @@
   var ROLES = { '최대용': '관리자' };
   var role = '';
   var roleBusy = false;
+  var ACCOUNTS = [];        // 허용계정 목록 (관리자 전용 listAccounts 응답)
+  var PENDING = [];         // 승인대기 목록 (관리자 전용 listAccounts 응답)
+  var accountsBusy = false;
+  var accountsLoaded = false;
+  var acctNameListKey = '';
   var booted = false;
 
   var FORM = readFormConfig();
@@ -1525,12 +1630,19 @@
   function canEdit(){ return role === ROLE_ADMIN || role === ROLE_SUBADMIN; }
   function isAdmin(){ return role === ROLE_ADMIN; }
 
+  function normalizeRole(v){
+    var s = String(v || '');
+    if (s === ROLE_ADMIN) return ROLE_ADMIN;
+    if (s === ROLE_SUBADMIN) return ROLE_SUBADMIN;
+    return ROLE_MEMBER;
+  }
+
   function setRoles(list){
     var next = {};
     if (list && typeof list === 'object'){
       Object.keys(list).forEach(function(k){
         if (k === ADMIN_NAME) next[k] = ROLE_ADMIN;
-        else next[k] = (String(list[k] || '') === ROLE_SUBADMIN) ? ROLE_SUBADMIN : ROLE_MEMBER;
+        else next[k] = normalizeRole(list[k]);
       });
     }
     next[ADMIN_NAME] = ROLE_ADMIN;
@@ -1539,12 +1651,32 @@
 
   function roleOf(name){
     if (name === ADMIN_NAME) return ROLE_ADMIN;
-    return ROLES[name] === ROLE_SUBADMIN ? ROLE_SUBADMIN : ROLE_MEMBER;
+    return normalizeRole(ROLES[name]);
+  }
+
+  /** 서버가 알려 준 권한 목록으로 내 화면 권한(role)을 맞춘다. */
+  function syncOwnRole(){
+    if (!currentUser) return;
+    var next = roleOf(currentUser.name);
+    if (next !== role){
+      role = next;
+      currentUser.role = next;
+    }
   }
 
   function showAdminStatus(msg, kind){
     els.adminStatus.textContent = msg || '';
     els.adminStatus.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
+  }
+
+  function showStatusOn(el, msg, kind){
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'status' + (!msg ? '' : (kind === 'err' ? ' err' : ' ok'));
+  }
+
+  function providerLabel(p){
+    return p === 'google' ? '구글' : p === 'kakao' ? '카카오' : String(p || '');
   }
 
   function roleBadgeText(){
@@ -1572,10 +1704,63 @@
     }
   }
 
+  function applyAdminPayload(res){
+    if (res.members && res.members.length) setMembers(res.members);
+    if (res.roles){ setRoles(res.roles); syncOwnRole(); }
+    if (Array.isArray(res.accounts)) ACCOUNTS = res.accounts;
+    if (Array.isArray(res.pending)) PENDING = res.pending;
+    accountsLoaded = true;
+  }
+
+  /** 관리자 전용: 허용계정·승인대기 목록을 서버에서 읽어 온다. */
+  function loadAccounts(){
+    if (!isAdmin() || accountsBusy) return;
+    accountsBusy = true;
+    apiCall('listAccounts', {}).then(function(res){
+      if (!res || !res.ok) throw serverError(res, '계정 목록을 불러오지 못했어요.');
+      applyAdminPayload(res);
+    }).catch(function(err){
+      showAdminStatus(friendlyError(err), 'err');
+    }).then(function(){
+      accountsBusy = false;
+      renderAdmin();
+    });
+  }
+
+  function populateAcctNameOptions(){
+    if (!els.acctName) return;
+    var key = MEMBERS.join('|');
+    if (key === acctNameListKey) return;
+    acctNameListKey = key;
+    var prev = els.acctName.value;
+    els.acctName.replaceChildren();
+    MEMBERS.forEach(function(m){
+      var o = document.createElement('option');
+      o.value = m;
+      o.textContent = m;
+      els.acctName.appendChild(o);
+    });
+    if (prev && MEMBERS.indexOf(prev) !== -1) els.acctName.value = prev;
+    else if (MEMBERS.indexOf('조유란') !== -1) els.acctName.value = '조유란';
+  }
+
+  function syncAcctProviderFields(){
+    if (!els.acctProvider || !els.acctEmailField || !els.acctIdField) return;
+    var isGoogle = els.acctProvider.value === 'google';
+    els.acctEmailField.hidden = !isGoogle;
+    els.acctIdField.hidden = isGoogle;
+  }
+
   function renderAdmin(){
     if (!els.adminList) return;
     els.adminList.replaceChildren();
+    if (els.pendingList) els.pendingList.replaceChildren();
+    if (els.accountList) els.accountList.replaceChildren();
     if (!isAdmin()) return;
+    populateAcctNameOptions();
+    syncAcctProviderFields();
+
+    // 1) 조합원 권한 — 관리자 / 부관리자 / 일반 선택
     MEMBERS.forEach(function(m){
       var r = roleOf(m);
       var li = document.createElement('li');
@@ -1587,36 +1772,237 @@
       roleEl.className = 'admin-role' + (r === ROLE_ADMIN ? ' admin' : r === ROLE_SUBADMIN ? ' sub' : '');
       roleEl.textContent = r;
       li.append(nameEl, roleEl);
-      if (m !== ADMIN_NAME){
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'admin-toggle';
-        btn.textContent = (r === ROLE_SUBADMIN) ? '일반으로 변경' : '부관리자로 지정';
-        btn.disabled = roleBusy;
-        btn.setAttribute('aria-label', m + ' 님을 ' + ((r === ROLE_SUBADMIN) ? '일반으로 변경' : '부관리자로 지정'));
-        btn.addEventListener('click', function(){
-          changeRole(m, (roleOf(m) === ROLE_SUBADMIN) ? ROLE_MEMBER : ROLE_SUBADMIN);
+      if (m === ADMIN_NAME){
+        var fixed = document.createElement('span');
+        fixed.className = 'admin-fixed';
+        fixed.textContent = '최고관리자 · 변경 불가';
+        li.appendChild(fixed);
+      } else {
+        var sel = document.createElement('select');
+        sel.className = 'admin-role-select';
+        sel.disabled = roleBusy || accountsBusy;
+        sel.setAttribute('aria-label', m + ' 님 권한 변경');
+        [ROLE_ADMIN, ROLE_SUBADMIN, ROLE_MEMBER].forEach(function(optRole){
+          var o = document.createElement('option');
+          o.value = optRole;
+          o.textContent = optRole;
+          sel.appendChild(o);
         });
-        li.appendChild(btn);
+        sel.value = r;
+        sel.addEventListener('change', function(){
+          var nextRole = normalizeRole(sel.value);
+          if (nextRole === roleOf(m)) return;
+          if (currentUser && currentUser.name === m && nextRole !== ROLE_ADMIN && window.confirm){
+            if (!window.confirm('본인 권한을 ' + nextRole + '(으)로 바꾸면 권한 관리 화면을 더 이상 쓸 수 없어요. 계속할까요?')){
+              sel.value = roleOf(m);
+              return;
+            }
+          }
+          changeRole(m, nextRole);
+        });
+        li.appendChild(sel);
       }
       els.adminList.appendChild(li);
     });
+
+    // 2) 승인 대기 — 조합원 이름·권한을 골라 바로 승인
+    if (els.pendingList){
+      var waiting = PENDING.filter(function(p){ return p && (p.waiting === true || p.status === '대기'); });
+      if (els.pendingCount) els.pendingCount.textContent = String(waiting.length);
+      if (!waiting.length){
+        var emptyP = document.createElement('li');
+        emptyP.className = 'acct-empty';
+        emptyP.textContent = '대기 중인 승인 요청이 없어요.';
+        els.pendingList.appendChild(emptyP);
+      } else {
+        waiting.forEach(function(p){
+          var li = document.createElement('li');
+          li.className = 'acct-item';
+          var head = document.createElement('div');
+          head.className = 'acct-head';
+          var title = document.createElement('span');
+          title.className = 'admin-name';
+          title.textContent = p.nickname || '(닉네임 없음)';
+          var badge = document.createElement('span');
+          badge.className = 'acct-badge';
+          badge.textContent = providerLabel(p.provider);
+          var meta = document.createElement('span');
+          meta.className = 'acct-meta';
+          meta.textContent = (p.email ? p.email : (p.providerUserId ? 'ID ' + p.providerUserId : '')) + (p.requestedAt ? ' · ' + p.requestedAt : '');
+          head.append(title, badge, meta);
+
+          var actions = document.createElement('div');
+          actions.className = 'acct-actions';
+          var nameSel = document.createElement('select');
+          nameSel.className = 'control';
+          nameSel.disabled = accountsBusy;
+          nameSel.setAttribute('aria-label', '승인할 조합원 선택');
+          var ph = document.createElement('option');
+          ph.value = '';
+          ph.textContent = '조합원 선택';
+          nameSel.appendChild(ph);
+          MEMBERS.forEach(function(m){
+            var o = document.createElement('option');
+            o.value = m;
+            o.textContent = m;
+            nameSel.appendChild(o);
+          });
+          if (p.nickname && MEMBERS.indexOf(p.nickname) !== -1) nameSel.value = p.nickname;
+
+          var roleSel = document.createElement('select');
+          roleSel.className = 'control';
+          roleSel.disabled = accountsBusy;
+          roleSel.setAttribute('aria-label', '승인할 권한 선택');
+          [[ROLE_MEMBER, '권한: 일반'], [ROLE_SUBADMIN, '권한: 부관리자'], [ROLE_ADMIN, '권한: 관리자']].forEach(function(pair){
+            var o = document.createElement('option');
+            o.value = pair[0];
+            o.textContent = pair[1];
+            roleSel.appendChild(o);
+          });
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'admin-toggle';
+          btn.textContent = '승인';
+          btn.disabled = accountsBusy;
+          btn.addEventListener('click', function(){
+            if (!nameSel.value){
+              showStatusOn(els.pendingStatus, '승인할 조합원 이름을 먼저 선택해 주세요.', 'err');
+              nameSel.focus();
+              return;
+            }
+            approvePending(p, nameSel.value, normalizeRole(roleSel.value));
+          });
+          actions.append(nameSel, roleSel, btn);
+          li.append(head, actions);
+          els.pendingList.appendChild(li);
+        });
+      }
+    }
+
+    // 3) 소셜 로그인 허용계정 — 상태 중지/다시 사용
+    if (els.accountList){
+      if (els.accountsCount) els.accountsCount.textContent = String(ACCOUNTS.length);
+      if (!ACCOUNTS.length){
+        var emptyA = document.createElement('li');
+        emptyA.className = 'acct-empty';
+        emptyA.textContent = accountsLoaded ? '등록된 허용계정이 없어요.' : '허용계정을 불러오는 중…';
+        els.accountList.appendChild(emptyA);
+      } else {
+        ACCOUNTS.forEach(function(a){
+          var active = (a.status === '' || a.status === '사용' || a.status === '활성');
+          var li = document.createElement('li');
+          li.className = 'acct-item';
+          var head = document.createElement('div');
+          head.className = 'acct-head';
+          var nm = document.createElement('span');
+          nm.className = 'admin-name';
+          nm.textContent = a.name;
+          var badge = document.createElement('span');
+          badge.className = 'acct-badge on';
+          badge.textContent = providerLabel(a.provider);
+          var st = document.createElement('span');
+          st.className = 'acct-badge' + (active ? '' : ' off');
+          st.textContent = active ? '사용 중' : (a.status || '중지');
+          head.append(nm, badge, st);
+
+          var meta = document.createElement('div');
+          meta.className = 'acct-meta';
+          var who = a.provider === 'google'
+            ? (a.email || '(이메일 없음)')
+            : (a.providerUserId ? 'ID ' + a.providerUserId : '(ID 미연결)');
+          var bindNote = '';
+          if (a.provider === 'google' && !a.providerUserId && a.email) bindNote = ' · 첫 로그인 때 자동 연결';
+          if (a.provider === 'kakao' && !a.providerUserId) bindNote = ' · ID가 없어 로그인할 수 없어요';
+          meta.textContent = who + bindNote;
+          li.append(head, meta);
+
+          if (a.provider === 'google' && a.providerUserId){
+            var idLine = document.createElement('div');
+            idLine.className = 'acct-meta';
+            idLine.textContent = '사용자 ID ' + a.providerUserId;
+            li.appendChild(idLine);
+          }
+
+          var actions = document.createElement('div');
+          actions.className = 'acct-actions';
+          var toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'admin-toggle';
+          toggle.disabled = accountsBusy;
+          toggle.textContent = active ? '중지' : '다시 사용';
+          toggle.setAttribute('aria-label', a.name + ' 님 ' + providerLabel(a.provider) + ' 계정 ' + (active ? '중지' : '다시 사용'));
+          toggle.addEventListener('click', function(){
+            setAccountStatus(a, active ? '중지' : '사용');
+          });
+          actions.appendChild(toggle);
+          li.appendChild(actions);
+          els.accountList.appendChild(li);
+        });
+      }
+    }
   }
 
   function changeRole(targetName, newRole){
-    if (roleBusy || !isAdmin()) return;
+    if (roleBusy || accountsBusy || !isAdmin()) return;
     roleBusy = true;
     showAdminStatus('', 'ok');
     renderAdmin();
     apiCall('setRole', { targetName: targetName, role: newRole }).then(function(res){
       if (!res || !res.ok) throw serverError(res, '권한을 변경하지 못했어요.');
-      if (res.members && res.members.length) setMembers(res.members);
-      if (res.roles) setRoles(res.roles);
-      showAdminStatus(targetName + ' 님을 ' + newRole + (newRole === ROLE_SUBADMIN ? '로 지정했어요.' : '으로 변경했어요.'), 'ok');
+      applyAdminPayload(res);
+      var msg = newRole === ROLE_ADMIN ? '관리자로 지정했어요.'
+        : newRole === ROLE_SUBADMIN ? '부관리자로 지정했어요.'
+        : '일반(보기 전용)으로 변경했어요.';
+      showAdminStatus(targetName + ' 님을 ' + msg, 'ok');
     }).catch(function(err){
       showAdminStatus(friendlyError(err), 'err');
     }).then(function(){
       roleBusy = false;
+      render();
+    });
+  }
+
+  function approvePending(item, memberName, roleValue){
+    if (accountsBusy || !isAdmin()) return;
+    accountsBusy = true;
+    showStatusOn(els.pendingStatus, '', 'ok');
+    renderAdmin();
+    apiCall('approvePending', {
+      pendingRow: item.row,
+      providerUserId: item.providerUserId,
+      name: memberName,
+      role: roleValue
+    }).then(function(res){
+      if (!res || !res.ok) throw serverError(res, '승인하지 못했어요.');
+      applyAdminPayload(res);
+      showStatusOn(els.pendingStatus, memberName + ' 님의 ' + providerLabel(item.provider) + ' 로그인을 승인했어요 · ' +
+        (roleValue === ROLE_ADMIN ? '관리자' : roleValue === ROLE_SUBADMIN ? '부관리자' : '일반') + ' 권한.', 'ok');
+    }).catch(function(err){
+      showStatusOn(els.pendingStatus, friendlyError(err), 'err');
+    }).then(function(){
+      accountsBusy = false;
+      render();
+    });
+  }
+
+  function setAccountStatus(acct, status){
+    if (accountsBusy || !isAdmin()) return;
+    if (status === '중지' && window.confirm && !window.confirm(acct.name + ' 님의 ' + providerLabel(acct.provider) + ' 계정을 중지할까요? 중지하면 그 계정으로는 로그인할 수 없어요. 출결 기록은 그대로 남아요.')){
+      return;
+    }
+    accountsBusy = true;
+    showStatusOn(els.accountStatus, '', 'ok');
+    renderAdmin();
+    apiCall('setAccountStatus', { row: acct.row, status: status }).then(function(res){
+      if (!res || !res.ok) throw serverError(res, '계정 상태를 바꾸지 못했어요.');
+      applyAdminPayload(res);
+      showStatusOn(els.accountStatus, acct.name + ' 님의 ' + providerLabel(acct.provider) + ' 계정을 ' +
+        (status === '사용' ? '다시 사용으로 돌렸어요.' : '중지했어요.'), 'ok');
+    }).catch(function(err){
+      showStatusOn(els.accountStatus, friendlyError(err), 'err');
+    }).then(function(){
+      accountsBusy = false;
       render();
     });
   }
@@ -1668,6 +2054,7 @@
     openApp();
     render();
     loadShared();
+    if (isAdmin()) loadAccounts();
   }
 
   /* ---------- shared load / write ---------- */
@@ -1696,7 +2083,7 @@
       if (!res || !res.ok) throw new Error((res && res.error) || '공유 시트가 알 수 없는 응답을 보냈어요.');
       if (!Array.isArray(res.records)) throw new Error('공유 시트 응답에 기록 목록이 없어요.');
       if (Array.isArray(res.members) && res.members.length) setMembers(res.members);
-      if (res.roles && typeof res.roles === 'object') setRoles(res.roles);
+      if (res.roles && typeof res.roles === 'object'){ setRoles(res.roles); syncOwnRole(); }
       records = normalizeShared(res.records);
       fromCache = false;
       syncState = 'ok';
@@ -1714,6 +2101,7 @@
       syncing = false;
       els.refreshBtn.disabled = false;
       render();
+      if (isAdmin() && !accountsLoaded && !accountsBusy) loadAccounts();
       if (opts.onDone) opts.onDone(syncState === 'ok');
     });
   }
@@ -1955,6 +2343,52 @@
       ev.preventDefault();
       submitMemberAdd();
     }
+  });
+
+  /* ---------- 권한 관리 · 계정 승인/등록 ---------- */
+
+  if (els.acctProvider) els.acctProvider.addEventListener('change', syncAcctProviderFields);
+
+  if (els.accountAddForm) els.accountAddForm.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if (accountsBusy || !isAdmin()) return;
+    var provider = els.acctProvider.value === 'kakao' ? 'kakao' : 'google';
+    var name = els.acctName.value;
+    var roleValue = normalizeRole(els.acctRole.value);
+    var email = els.acctEmail.value.trim().toLowerCase();
+    var pid = els.acctId.value.trim().replace(/\s+/g, '');
+    if (!name){
+      showStatusOn(els.acctAddStatus, '조합원 이름을 선택해 주세요.', 'err');
+      return;
+    }
+    if (provider === 'google' && !email && !pid){
+      showStatusOn(els.acctAddStatus, '구글 이메일을 입력해 주세요.', 'err');
+      els.acctEmail.focus();
+      return;
+    }
+    if (provider === 'kakao' && !pid){
+      showStatusOn(els.acctAddStatus, '카카오 사용자 ID를 입력해 주세요. 카카오로 먼저 로그인하면 승인 대기에 ID가 나타나요.', 'err');
+      els.acctId.focus();
+      return;
+    }
+    accountsBusy = true;
+    els.acctAddBtn.disabled = true;
+    showStatusOn(els.acctAddStatus, '', 'ok');
+    apiCall('addAccount', {
+      name: name, provider: provider, email: email, providerUserId: pid, role: roleValue
+    }).then(function(res){
+      if (!res || !res.ok) throw serverError(res, '계정을 등록하지 못했어요.');
+      applyAdminPayload(res);
+      showStatusOn(els.acctAddStatus, name + ' 님의 ' + providerLabel(provider) + ' 계정을 ' + roleValue + ' 권한으로 등록했어요.', 'ok');
+      els.acctEmail.value = '';
+      els.acctId.value = '';
+    }).catch(function(err){
+      showStatusOn(els.acctAddStatus, friendlyError(err), 'err');
+    }).then(function(){
+      accountsBusy = false;
+      els.acctAddBtn.disabled = false;
+      render();
+    });
   });
 
   /* ---------- auth · gate events ---------- */
