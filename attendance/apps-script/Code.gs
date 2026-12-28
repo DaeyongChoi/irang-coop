@@ -679,6 +679,7 @@ function readPendingRows_() {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   var values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+  var tz = sheetTimezone_();
   var out = [];
   for (var i = 0; i < values.length; i++) {
     var r = values[i];
@@ -688,9 +689,16 @@ function readPendingRows_() {
     var handled = clean_(r[5]);
     if (!provider && !providerUserId && !nickname) continue;
     var waiting = (handled === '' || handled === '대기');
+    var reqRaw = r[0];
+    var requestedAt = '';
+    if (reqRaw instanceof Date && !isNaN(reqRaw.getTime())) {
+      requestedAt = Utilities.formatDate(reqRaw, tz, 'yyyy-MM-dd HH:mm');
+    } else {
+      requestedAt = clean_(reqRaw);
+    }
     out.push({
       row: i + 2,
-      requestedAt: clean_(r[0]),
+      requestedAt: requestedAt,
       provider: provider,
       providerUserId: providerUserId,
       email: clean_(r[3]).toLowerCase(),
