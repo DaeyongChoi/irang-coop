@@ -3,7 +3,8 @@
  * ==========================================================================================
  * - Google + Kakao 2종(Supabase Auth) 전용입니다. PIN 인증 경로(verifyAuth / changePins /
  *   ADMIN_PIN / SUBADMIN_PIN / LEGACY_*)는 **완전히 제거**했습니다.
- * - 2026-12-25 소셜 로그인 라이브 전환(버전 5), 2026-12-28 관리자 지정·계정 승인 기능 추가(버전 6).
+ * - 2026-12-25 소셜 로그인 라이브 전환(버전 5), 2026-12-28 관리자 지정·계정 승인 기능 추가(버전 6·7),
+ *   2027-01-01 조합원 삭제(deleteMember) 기능 추가(버전 8).
  * - 이 파일은 DaeyongChoi/irang-coop 저장소 attendance/apps-script/Code.gs 와 같은 내용입니다.
  *   기존 시트의 Apps Script 프로젝트에 이 내용을 붙여넣고 "새 버전"으로 배포합니다(기존 /exec URL 유지).
  *   개인 이메일·카카오 ID·토큰은 이 파일에 두지 않습니다(모두 시트에만 저장).
@@ -14,7 +15,10 @@
  *        - session / requestAccess : 로그인만 하면 됨(허용 여부 확인 / 승인 요청)
  *        - load                    : 허용계정에 등록된 조합원(일반 이상)
  *        - add / update / delete   : 부관리자 이상
- *        - addMember / setRole     : 관리자
+ *        - addMember / setRole / deleteMember : 관리자
+ *          (deleteMember: 최고관리자(최대용)·본인·마지막 관리자는 삭제 불가, 출결 기록이 남은 조합원은
+ *           HAS_RECORDS로 차단(기록은 지우지 않음), 멤버별 요약 행 삭제 + 합계 SUM 수식 재계산,
+ *           허용계정 활성 계정은 '중지' 처리, 감사로그 기록)
  *        - listAccounts / addAccount / setAccountStatus / approvePending : 관리자
  *          (허용계정·승인대기 관리 — 관리자 화면 「권한 관리 › 계정 관리」가 사용)
  *   3) 토큰 검증 : GET https://uzpqqgdawihgiqwpvndt.supabase.co/auth/v1/user
@@ -50,7 +54,9 @@
  *     { action:'requestAccess', token }  → { ok:true, pending:true }  (허용계정에 없을 때 승인대기 기록)
  *     { action:'load', token }           → { ok:true, records, members, roles, user }
  *     { action:'add'|'update'|'delete', token, ... }   (부관리자 이상)
- *     { action:'addMember'|'setRole', token, ... }     (관리자)
+ *     { action:'addMember'|'setRole'|'deleteMember', token, ... }   (관리자)
+ *     { action:'deleteMember', token, name }  → { ok:true, deletedMember, suspendedAccounts, members, roles, accounts, pending }
+ *                                              → { ok:false, code:'HAS_RECORDS', recordCount, error }  (출결 기록이 있어 삭제 차단)
  */
 
 var SHEET_NAME = '출결 및 시간투자';
@@ -107,13 +113,13 @@ function doPost(e) {
     var action = String(body.action == null ? '' : body.action).trim().toLowerCase();
     var token = clean_(body.token || body.access_token);
 
-    var allowedActions = ['session', 'requestaccess', 'load', 'add', 'update', 'delete', 'addmember', 'setrole',
+    var allowedActions = ['session', 'requestaccess', 'load', 'add', 'update', 'delete', 'addmember', 'setrole', 'deletemember',
       'listaccounts', 'addaccount', 'setaccountstatus', 'approvepending'];
     if (allowedActions.indexOf(action) === -1) {
       return respond_({
         ok: false,
         code: 'BAD_ACTION',
-        error: '알 수 없는 요청이에요. (action: session, requestAccess, load, add, update, delete, addMember, setRole, listAccounts, addAccount, setAccountStatus, approvePending)'
+        error: '알 수 없는 요청이에요. (action: session, requestAccess, load, add, update, delete, addMember, setRole, deleteMember, listAccounts, addAccount, setAccountStatus, approvePending)'
       });
     }
 
@@ -145,8 +151,8 @@ function doPost(e) {
     /* ---------- 2) 권한 수준 결정 후 토큰 검증 ---------- */
     var requiredLevel = 'member';
     if (action === 'add' || action === 'update' || action === 'delete') requiredLevel = 'editor';
-    if (action === 'addmember' || action === 'setrole' || action === 'listaccounts' || action === 'addaccount' ||
-        action === 'setaccountstatus' || action === 'approvepending') requiredLevel = 'admin';
+    if (action === 'addmember' || action === 'setrole' || action === 'deletemember' || action === 'listaccounts' ||
+        action === 'addaccount' || action === 'setaccountstatus' || action === 'approvepending') requiredLevel = 'admin';
 
     var session = requireAuth_(token, requiredLevel);
 
@@ -210,6 +216,20 @@ function doPost(e) {
       var approved = approvePending_(body, session);
       auditLog_(session, 'approvePending', approved.name + ' · ' + approved.provider + ' · ID=' + maskId_(approved.providerUserId) + ' · ' + approved.role);
       return respond_(adminStatePayload_());
+    }
+
+    if (action === 'deletemember') {
+      var deleted = deleteMember_(body, session);
+      if (deleted && deleted.code === 'HAS_RECORDS') {
+        // 출결 기록이 남아 있으면 삭제하지 않고 차단한다(기록은 절대 지우지 않음)
+        return respond_(deleted);
+      }
+      auditLog_(session, 'deleteMember', deleted.name + ' · 명단에서 삭제 · 출결 기록 0건(보존) · 허용계정 ' +
+        deleted.suspendedAccounts + '개 중지');
+      var afterDelete = adminStatePayload_();
+      afterDelete.deletedMember = deleted.name;
+      afterDelete.suspendedAccounts = deleted.suspendedAccounts;
+      return respond_(afterDelete);
     }
 
     var sheet = getSheet_();
@@ -1231,6 +1251,152 @@ function approvePending_(body, session) {
     setMemberRole_(name, role);
   }
   return { name: name, provider: provider, providerUserId: providerUserId, role: role };
+}
+
+/**
+ * 출결 및 시간투자 시트에서 해당 이름의 기록 건수를 센다(읽기만 함).
+ */
+function countMemberRecords_(name) {
+  var sheet = getSheet_();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  var values = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+  var n = 0;
+  for (var i = 0; i < values.length; i++) {
+    if (clean_(values[i][0]) === name) n++;
+  }
+  return n;
+}
+
+/**
+ * 조합원 삭제 (관리자 전용 — doPost에서 requireAuth_(token,'admin')을 먼저 통과해야 호출된다).
+ *  - 보호 규칙: 최고관리자(최대용) 삭제 불가 / 본인 삭제 불가 / 마지막 관리자 삭제 불가.
+ *  - 출결 기록 보존: '출결 및 시간투자'에 그 이름의 기록이 하나라도 있으면 삭제하지 않고
+ *    { ok:false, code:'HAS_RECORDS', recordCount, error } 를 돌려준다. 기록을 지우는 방법은 없다.
+ *  - '멤버별 요약'에서 그 조합원 행을 지우고, '합계' 행의 SUM 수식 범위를 남은 조합원에 맞게 다시 쓴다.
+ *  - '허용계정'에서 그 이름의 활성 계정은 행을 지우지 않고 상태를 '중지'로 바꾼다(메모에 사유 기록).
+ *  - 권한 캐시를 비운다(삭제된 이름으로는 바로 로그인·기록이 막히도록).
+ *  반환(성공): { name, suspendedAccounts }
+ */
+function deleteMember_(body, session) {
+  body = body || {};
+  var name = clean_(body.name || body.targetName);
+  if (!name) {
+    throw new Error('삭제할 조합원을 선택해 주세요.');
+  }
+  if (name === '합계' || name === '이름') {
+    throw new Error('삭제할 수 없는 이름이에요.');
+  }
+  if (name === ADMIN_NAME) {
+    throw new Error('최고관리자(최대용)는 삭제할 수 없어요. (최소 1명의 관리자를 지키는 안전장치)');
+  }
+  if (session && session.name && name === session.name) {
+    throw new Error('본인은 삭제할 수 없어요. 다른 관리자에게 요청해 주세요.');
+  }
+
+  var info = getMembersAndRoles_();
+  if (info.members.indexOf(name) === -1) {
+    throw new Error('조합원 명단에서 이름을 찾지 못했어요: ' + name);
+  }
+  var currentRole = info.roles[name] || ROLE_MEMBER;
+  if (currentRole === ROLE_ADMIN) {
+    var otherAdmins = 0;
+    for (var a = 0; a < info.members.length; a++) {
+      var m = info.members[a];
+      if (m !== name && (info.roles[m] || ROLE_MEMBER) === ROLE_ADMIN) otherAdmins++;
+    }
+    if (otherAdmins === 0) {
+      throw new Error('관리자가 최소 1명은 있어야 해요. 마지막 관리자는 삭제할 수 없어요.');
+    }
+  }
+
+  // 1) 출결 기록이 남아 있으면 삭제하지 않고 차단한다(기록 보존이 기본).
+  var recordCount = countMemberRecords_(name);
+  if (recordCount > 0) {
+    return {
+      ok: false,
+      code: 'HAS_RECORDS',
+      recordCount: recordCount,
+      error: name + ' 님은 출결 기록이 ' + recordCount + '건 있어 삭제할 수 없어요. 과거 기록을 지키기 위해 기록이 있는 조합원은 삭제하지 않아요. 기록을 먼저 삭제한 뒤 다시 시도해 주세요.'
+    };
+  }
+
+  // 2) 명단(멤버별 요약)에서 행을 지운다 — 여기서부터 시트가 바뀐다.
+  var removedRow = removeMemberRow_(name);
+  if (!removedRow) {
+    throw new Error('멤버별 요약 시트에서 조합원을 찾지 못했어요: ' + name);
+  }
+
+  // 3) 허용계정의 활성 계정을 중지한다(행은 보존, 메모에 사유 기록).
+  var suspended = suspendAccountsFor_(name, session);
+
+  clearRolesCache_();
+  return { name: name, suspendedAccounts: suspended };
+}
+
+/**
+ * '멤버별 요약'에서 조합원 행을 지우고 '합계' 행의 SUM 범위를 남은 조합원에 맞게 다시 쓴다.
+ *  - 합계 행은 B=SUM(B2:B<마지막 조합원 행>), C=SUM(C2:C<마지막 조합원 행>)을 유지한다.
+ */
+function removeMemberRow_(name) {
+  var summary = getSummarySheet_();
+  var lastRow = summary.getLastRow();
+  if (lastRow < 2) return 0;
+  var colA = summary.getRange(2, 1, lastRow - 1, 1).getValues();
+  var row = -1;
+  for (var i = 0; i < colA.length; i++) {
+    if (clean_(colA[i][0]) === name) { row = i + 2; break; }
+  }
+  if (row === -1) return 0;
+
+  summary.deleteRow(row);
+
+  var afterLast = summary.getLastRow();
+  var totalRow = -1;
+  if (afterLast >= 1) {
+    var allA = summary.getRange(1, 1, afterLast, 1).getValues();
+    for (var k = 0; k < allA.length; k++) {
+      if (clean_(allA[k][0]) === '합계') { totalRow = k + 1; break; }
+    }
+  }
+  if (totalRow !== -1) {
+    var lastMemberRow = totalRow - 1;
+    if (lastMemberRow >= 2) {
+      summary.getRange(totalRow, 2, 1, 2).setValues([[
+        '=SUM(B2:B' + lastMemberRow + ')',
+        '=SUM(C2:C' + lastMemberRow + ')'
+      ]]);
+    } else {
+      summary.getRange(totalRow, 2, 1, 2).setValues([[0, 0]]);
+    }
+  }
+  return row;
+}
+
+/**
+ * '허용계정'에서 해당 이름의 활성 계정(상태 사용/빈칸)을 '중지'로 바꾼다.
+ *  - 행은 지우지 않고 상태만 바꿔 이력을 보존하며, F열 메모에 사유를 덧붙인다.
+ *  반환: 중지한 계정 수
+ */
+function suspendAccountsFor_(name, session) {
+  var rows = readWhitelistRows_();
+  var targets = [];
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].name === name && isActiveStatus_(rows[i].status)) targets.push(rows[i]);
+  }
+  if (!targets.length) return 0;
+
+  var sheet = getOrCreateAuxSheet_(whitelistSheetName_(), WHITELIST_HEADERS, '#1E5E35');
+  var nowText = Utilities.formatDate(new Date(), sheetTimezone_(), 'yyyy-MM-dd HH:mm');
+  var who = (session && session.name) ? session.name : '';
+  for (var k = 0; k < targets.length; k++) {
+    var r = targets[k];
+    sheet.getRange(r.row, 5).setValue('중지');
+    var memo = r.note ? (r.note + ' · ') : '';
+    memo += '조합원 삭제로 자동 중지 (' + nowText + (who ? ', 관리자 ' + who : '') + ')';
+    sheet.getRange(r.row, 6).setValue(memo.slice(0, 300));
+  }
+  return targets.length;
 }
 
 /* ============================== 읽기 ============================== */

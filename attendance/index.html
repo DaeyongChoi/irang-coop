@@ -448,6 +448,15 @@
   }
   .admin-role-select:disabled{ opacity:.55; }
   .admin-fixed{ margin-left:auto; font-size:12px; font-weight:600; color:var(--faint); }
+  .member-del{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:40px; padding:0 12px; border:none; border-radius:10px;
+    background:var(--fill); color:var(--red);
+    font:inherit; font-size:13px; font-weight:700;
+    transition: transform 120ms ease-out;
+  }
+  .member-del:active{ transform:scale(.97); }
+  .member-del:disabled{ opacity:.45; cursor:default; }
   .acct-item{ border-top:1px solid var(--line); padding:10px 0; display:grid; gap:8px; }
   .acct-item:first-child{ border-top:none; }
   .acct-head{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
@@ -526,7 +535,7 @@
     <button type="button" class="auth-btn" id="auth-logout-btn">로그아웃</button>
   </section>
 
-  <p class="view-only-note" id="view-only-note">일반 조합원은 보기 전용이에요. 기록 추가·수정은 부관리자, 조합원 추가·권한 관리는 관리자만 할 수 있어요.</p>
+  <p class="view-only-note" id="view-only-note">일반 조합원은 보기 전용이에요. 기록 추가·수정은 부관리자, 조합원 추가·삭제·권한 관리는 관리자만 할 수 있어요.</p>
 
   <div class="cols">
     <section class="card form" id="form-card" aria-labelledby="form-title">
@@ -631,9 +640,10 @@
 
   <section class="card admin-card" id="admin-card" hidden aria-labelledby="admin-title">
     <h2 id="admin-title">👑 권한 관리</h2>
-    <p class="cfg-help">관리자는 조합원 추가·권한 관리·계정 승인까지 모두 할 수 있고, 부관리자는 출결 기록 등록·수정·삭제만, 일반은 보기 전용이에요. 최고관리자(최대용)는 항상 관리자로 고정돼 있어요.</p>
+    <p class="cfg-help">관리자는 조합원 추가·삭제·권한 관리·계정 승인까지 모두 할 수 있고, 부관리자는 출결 기록 등록·수정·삭제만, 일반은 보기 전용이에요. 최고관리자(최대용)는 항상 관리자로 고정돼 있어요.</p>
 
     <h3 class="admin-sub first" id="admin-roles-title">조합원 권한</h3>
+    <p class="admin-note">잘못 등록했거나 더 이상 조합원이 아닌 분은 <b>삭제</b>할 수 있어요. 최고관리자(최대용)·본인·마지막 관리자는 삭제할 수 없고, <b>출결 기록이 남아 있는 조합원은 삭제할 수 없어요</b>(과거 기록을 지키기 위해 기록은 지우지 않아요 — 기록을 먼저 삭제한 뒤 다시 시도). 삭제하면 그 이름의 소셜 로그인 허용계정은 함께 <b>중지</b>돼요.</p>
     <ul class="admin-list" id="admin-list"></ul>
     <p class="status" id="admin-status" role="status" aria-live="polite"></p>
 
@@ -1760,7 +1770,8 @@
     populateAcctNameOptions();
     syncAcctProviderFields();
 
-    // 1) 조합원 권한 — 관리자 / 부관리자 / 일반 선택
+    // 1) 조합원 권한 — 관리자 / 부관리자 / 일반 선택 + 조합원 삭제
+    var adminCount = MEMBERS.filter(function(x){ return roleOf(x) === ROLE_ADMIN; }).length;
     MEMBERS.forEach(function(m){
       var r = roleOf(m);
       var li = document.createElement('li');
@@ -1801,6 +1812,19 @@
           changeRole(m, nextRole);
         });
         li.appendChild(sel);
+
+        var isSelf = !!(currentUser && currentUser.name === m);
+        var isLastAdmin = (r === ROLE_ADMIN && adminCount <= 1);
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'member-del';
+        del.textContent = '삭제';
+        del.disabled = accountsBusy || roleBusy || isSelf || isLastAdmin;
+        del.setAttribute('aria-label', m + ' 님 조합원 삭제');
+        if (isSelf) del.title = '본인은 삭제할 수 없어요.';
+        else if (isLastAdmin) del.title = '마지막 관리자는 삭제할 수 없어요.';
+        del.addEventListener('click', function(){ deleteMember(m); });
+        li.appendChild(del);
       }
       els.adminList.appendChild(li);
     });
@@ -1959,6 +1983,65 @@
       showAdminStatus(friendlyError(err), 'err');
     }).then(function(){
       roleBusy = false;
+      render();
+    });
+  }
+
+  /** 화면에 불러온 기록 기준으로 그 조합원의 출결 기록 건수 */
+  function memberRecordCount(name){
+    return records.filter(function(e){ return e.name === name; }).length;
+  }
+
+  /** 허용계정 중 지금 사용 중(활성)인 계정 수 */
+  function activeAccountCount(name){
+    return ACCOUNTS.filter(function(a){
+      return a && a.name === name && (a.status === '' || a.status === '사용' || a.status === '활성');
+    }).length;
+  }
+
+  /**
+   * 조합원 삭제 (관리자 전용).
+   *  - 최고관리자(최대용)·본인·마지막 관리자는 버튼이 비활성화되고, 서버도 막는다.
+   *  - 출결 기록이 남아 있으면 삭제하지 않고 안내만 한다(기록 보존). 서버도 HAS_RECORDS로 막는다.
+   *  - 확인창에 조합원 이름 · 출결 기록 건수 · 허용계정 중지 안내를 보여 주고 확인했을 때만 호출한다.
+   */
+  function deleteMember(name){
+    if (accountsBusy || roleBusy || !isAdmin()) return;
+    if (!name || name === ADMIN_NAME) return;
+    if (currentUser && currentUser.name === name) return;
+
+    var recCount = memberRecordCount(name);
+    var acctCount = activeAccountCount(name);
+    if (recCount > 0){
+      showAdminStatus('‘' + name + '’ 님은 출결 기록이 ' + recCount + '건 있어 삭제할 수 없어요. 과거 기록을 지키기 위해 기록이 남아 있는 조합원은 삭제하지 않아요. 기록을 먼저 삭제한 뒤 다시 시도해 주세요.', 'err');
+      return;
+    }
+
+    var confirmMsg = '‘' + name + '’ 님을 조합원 명단에서 삭제할까요?\n\n' +
+      '· 출결 기록: ' + recCount + '건 (기록은 지워지지 않아요)\n' +
+      '· 소셜 로그인 허용계정: ' + (acctCount ? acctCount + '개가 함께 중지돼요' : '활성 계정 없음') + '\n' +
+      '· 삭제하면 멤버별 요약에서 빠지고, 그 이름으로는 기록을 추가하거나 로그인할 수 없어요.';
+    if (window.confirm && !window.confirm(confirmMsg)) return;
+
+    accountsBusy = true;
+    showAdminStatus('', 'ok');
+    renderAdmin();
+    apiCall('deleteMember', { name: name }).then(function(res){
+      if (!res || !res.ok) throw serverError(res, '조합원을 삭제하지 못했어요.');
+      applyAdminPayload(res);
+      if (filterName === name) filterName = '';
+      if (editingEntry && editingEntry.name === name) cancelEdit();
+      var okMsg = '‘' + name + '’ 님을 조합원 명단에서 삭제했어요.';
+      if (res.suspendedAccounts) okMsg += ' 소셜 로그인 허용계정 ' + res.suspendedAccounts + '개를 중지했어요.';
+      showAdminStatus(okMsg, 'ok');
+    }).catch(function(err){
+      showAdminStatus(friendlyError(err), 'err');
+      if (err && err.business && err.code === 'HAS_RECORDS'){
+        // 서버 기준으로는 기록이 남아 있음 → 최신 기록·명단을 다시 읽어 화면을 맞춘다
+        loadShared({ silent: true });
+      }
+    }).then(function(){
+      accountsBusy = false;
       render();
     });
   }
